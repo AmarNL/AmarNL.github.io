@@ -857,3 +857,70 @@ table:not(.ledger) th {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+/* Profile & Project Crisp Square SVG Icons */
+.ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+.ico-fill {
+  fill: currentColor;
+  stroke: none;
+}
+.ico-accent {
+  color: var(--accent);
+}
+.side-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.ar-badge {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  background: var(--code-bg);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+.side-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.side-btn-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.side-links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.group-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
