@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D &amp; SVG Lab — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero" id="hero">
+      <div class="eyebrow">INTERACTIVE 3D &amp; SVG PLAYGROUND</div>
+      <h1>Visual Effects &amp; Physics Lab</h1>
+      <p>Test the 4D Tesseract, mirrored 3D wave meshes, interactive SVG widgets, and the 5-second growing/imploding bouncing 3D sphere. Click <strong>bg: only</strong> in the top bar for full-screen mode.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('implosion')">[run: implosion sphere]</button>
+        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.implodeNow()">[trigger implosion now]</button>
+        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.pulse()">[fire 3D pulse]</button>
+        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('extreme')">[mode: extreme]</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>How the Interactive Controls Work</h2>
+      <table>
+        <thead>
+          <tr><th>Control</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><code>GYRO // 4D</code> (Bottom-Right SVG)</strong></td>
+            <td><strong>Drag</strong> anywhere on screen to steer the 4D Tesseract &amp; 3D camera tilt. <strong>Click</strong> to toggle 2.2× spin overdrive.</td>
+          </tr>
+          <tr>
+            <td><strong><code>WAVE // 1.0x</code> (Bottom-Right SVG)</strong></td>
+            <td><strong>Drag vertically</strong> to scale the 3D floor/ceiling wave amplitude (0.3× to 2.4×). <strong>Click</strong> to fire a triple-ring shockwave.</td>
+          </tr>
+          <tr>
+            <td><strong><code>fx: implosion</code></strong></td>
+            <td>Spawns a 3D wireframe sphere bouncing off the viewport edges, growing larger every second, then <strong>imploding at 5.0s</strong> into a shockwave &amp; particle burst.</td>
+          </tr>
+          <tr>
+            <td><strong>Empty Space Click</strong></td>
+            <td>Click anywhere outside cards/buttons to launch a 3D ripple across the wave mesh and boost 4D rotation.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+    if (window.amarnlLab) window.amarnlLab.setFx("implosion");
+  </script>
+</body>
+</html>
