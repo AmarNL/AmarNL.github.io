@@ -30,6 +30,7 @@
             <a class="nav-link ${activeKey === "guides" ? "active" : ""}" href="${base}/guides/index.html">guides</a>
             <a class="nav-link ${activeKey === "security" ? "active" : ""}" href="${base}/security/index.html">security</a>
             <a class="nav-link ${activeKey === "lab" ? "active" : ""}" href="${base}/lab/index.html">lab</a>
+            <a class="nav-link ${activeKey === "games" ? "active" : ""}" href="${base}/games/index.html">games</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
             <select id="fxSelect" class="theme-btn" aria-label="3D Effects">

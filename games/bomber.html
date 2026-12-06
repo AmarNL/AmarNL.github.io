@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grid Bomber — AmarNL Games</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .game-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #bomberCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .game-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .game-hud strong { color: var(--accent); }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 8, 14, 0.8);
+      text-align: center;
+      padding: 20px;
+      font-family: var(--mono);
+    }
+    .game-overlay.hidden { display: none; }
+    .game-overlay h2 { margin: 0 0 8px; color: var(--accent); font-size: 24px; }
+    .game-overlay p { margin: 0 0 16px; color: var(--muted); max-width: 460px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">GAME 02 // CLASSIC BOMBERMAN-STYLE GRID ARENA</div>
+      <h1>Grid Bomber</h1>
+      <p>Move with <strong>WASD / Arrows</strong> and press <strong>Space</strong> to plant timed bombs. Blast open crates to collect <strong>+Bomb</strong>, <strong>+Range</strong>, and <strong>+Speed</strong> upgrades, trigger chain-reaction blasts, and eliminate all patrolling drones.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to games]</a>
+        <button class="btn btn-primary" type="button" id="btnStart">[new game]</button>
+        <button class="btn btn-primary" type="button" id="btnSfx">[sfx: on]</button>
+      </div>
+    </section>
+
+    <div class="game-stage">
+      <canvas id="bomberCanvas"></canvas>
+      <div class="game-hud">
+        STAGE: <strong id="hudStage">1</strong> | SCORE: <strong id="hudScore">0</strong> | BEST: <strong id="hudBest">0</strong><br>
+        BOMBS: <strong id="hudBombs">1</strong> | RANGE: <strong id="hudRange">2</strong> | ENEMIES: <strong id="hudEn">0</strong>
+      </div>
+      <div class="game-overlay" id="overlay">
+        <h2 id="ovTitle">GRID BOMBER</h2>
+        <p id="ovSub">WASD / Arrows to move · Space to plant bomb · Don't get caught in your own blast!</p>
+        <button class="btn btn-primary" type="button" id="ovBtn">[start stage 1]</button>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Power-Ups &amp; Rules</h2>
+      <table>
+        <thead><tr><th>Tile / Item</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td><code>[+B]</code></td><td>Carry +1 simultaneous bomb</td></tr>
+          <tr><td><code>[+R]</code></td><td>Increase cross-blast radius by +1 tile</td></tr>
+          <tr><td><code>[+S]</code></td><td>Increase movement speed</td></tr>
+          <tr><td><code>Chain Blast</code></td><td>Explosions hitting another bomb detonate it immediately</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("games", "..");
+
+    (function () {
+      const canvas = document.getElementById("bomberCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudStage = document.getElementById("hudStage");
+      const hudScore = document.getElementById("hudScore");
+      const hudBest = document.getElementById("hudBest");
+      const hudBombs = document.getElementById("hudBombs");
+      const hudRange = document.getElementById("hudRange");
+      const hudEn = document.getElementById("hudEn");
+      const overlay = document.getElementById("overlay");
+      const ovTitle = document.getElementById("ovTitle");
+      const ovSub = document.getElementById("ovSub");
+
+      const COLS = 15, ROWS = 11, TILE = 48;
+      const W = COLS * TILE, H = ROWS * TILE;
+      canvas.width = W;
+      canvas.height = H;
+
+      let actx = null, sfxOn = true;
+      function sfx(f1, f2, dur, type, vol) {
+        if (!sfxOn) return;
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || "square";
+        o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), actx.currentTime + dur);
+        g.gain.setValueAtTime(vol || 0.08, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      }
+
+      let best = parseInt(localStorage.getItem("amarnl_bomber_best") || "0", 10);
+      hudBest.textContent = best;
+
+      const keys = {};
+      let grid = [], bombs = [], blasts = [], enemies = [], items = [];
+      let player = null, stage = 1, score = 0, running = false, shake = 0;
+
+      function buildStage(st) {
+        stage = st;
+        bombs = []; blasts = []; enemies = []; items = [];
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 || (r % 2 === 0 && c % 2 === 0)) {
+              grid[r][c] = 1; // solid pillar
+            } else if (!(r <= 2 && c <= 2) && Math.random() < 0.48) {
+              grid[r][c] = 2; // destructible crate
+            }
+          }
+        }
+        if (!player) {
+          player = { x: 1.5 * TILE, y: 1.5 * TILE, maxBombs: 1, range: 2, speed: 2.8 };
+        } else {
+          player.x = 1.5 * TILE; player.y = 1.5 * TILE;
+        }
+
+        const count = Math.min(8, 2 + st);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (let i = 0; i < count; i++) {
+          let r, c;
+          do {
+            r = 1 + Math.floor(Math.random() * (ROWS - 2));
+            c = 1 + Math.floor(Math.random() * (COLS - 2));
+          } while (grid[r][c] !== 0 || (r < 4 && c < 4));
+          const d = dirs[Math.floor(Math.random() * 4)];
+          enemies.push({ x: (c + 0.5) * TILE, y: (r + 0.5) * TILE, dx: d[0], dy: d[1], speed: 1.3 + st * 0.12 });
+        }
+      }
+
+      function startGame() {
+        score = 0;
+        player = null;
+        buildStage(1);
+        running = true;
+        overlay.classList.add("hidden");
+        sfx(240, 520, 0.16, "triangle", 0.08);
+      }
+
+      function plantBomb() {
+        if (!running || !player) return;
+        const active = bombs.filter((b) => b.owner === "p").length;
+        if (active >= player.maxBombs) return;
+        const c = Math.floor(player.x / TILE), r = Math.floor(player.y / TILE);
+        if (bombs.some((b) => b.r === r && b.c === c)) return;
+        bombs.push({ r, c, fuse: 2.1, range: player.range, owner: "p" });
+        sfx(180, 120, 0.08, "sine", 0.08);
+      }
+
+      function detonate(b) {
+        const idx = bombs.indexOf(b);
+        if (idx !== -1) bombs.splice(idx, 1);
+        shake = 10;
+        sfx(120, 32, 0.28, "sawtooth", 0.12);
+
+        const cells = [{ r: b.r, c: b.c }];
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (const [dr, dc] of dirs) {
+          for (let k = 1; k <= b.range; k++) {
+            const nr = b.r + dr * k, nc = b.c + dc * k;
+            if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || grid[nr][nc] === 1) break;
+            cells.push({ r: nr, c: nc });
+            // Chain reaction
+            const hitBomb = bombs.find((ob) => ob.r === nr && ob.c === nc);
+            if (hitBomb) detonate(hitBomb);
+            if (grid[nr][nc] === 2) {
+              grid[nr][nc] = 0;
+              score += 10;
+              if (Math.random() < 0.32) {
+                const kinds = ["+B", "+R", "+S"];
+                items.push({ r: nr, c: nc, kind: kinds[Math.floor(Math.random() * kinds.length)] });
+              }
+              break;
+            }
+          }
+        }
+        blasts.push({ cells, life: 0.45 });
+      }
+
+      function canWalk(x, y, rad, ignoreBombCell) {
+        const minC = Math.floor((x - rad) / TILE), maxC = Math.floor((x + rad) / TILE);
+        const minR = Math.floor((y - rad) / TILE), maxR = Math.floor((y + rad) / TILE);
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS || grid[r][c] > 0) return false;
+            if (bombs.some((b) => b.r === r && b.c === c && (!ignoreBombCell || ignoreBombCell.r !== r || ignoreBombCell.c !== c))) return false;
+          }
+        }
+        return true;
+      }
+
+      window.addEventListener("keydown", (e) => {
+        keys[e.key.toLowerCase()] = true;
+        if (e.code === "Space" && running) { e.preventDefault(); plantBomb(); }
+      });
+      window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+      document.getElementById("btnStart").addEventListener("click", startGame);
+      document.getElementById("ovBtn").addEventListener("click", startGame);
+      document.getElementById("btnSfx").addEventListener("click", (e) => {
+        sfxOn = !sfxOn;
+        e.target.textContent = sfxOn ? "[sfx: on]" : "[sfx: off]";
+        e.target.classList.toggle("btn-primary", sfxOn);
+      });
+
+      function gameOver(msg) {
+        running = false;
+        sfx(160, 35, 0.35, "sawtooth", 0.14);
+        if (score > best) { best = score; localStorage.setItem("amarnl_bomber_best", String(best)); hudBest.textContent = best; }
+        ovTitle.textContent = msg + " // SCORE: " + score;
+        ovSub.textContent = "Reached Stage " + stage + " · Best: " + best;
+        overlay.classList.remove("hidden");
+      }
+
+      function loop() {
+        requestAnimationFrame(loop);
+        const dt = 0.016;
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#100c16";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const text = cs.getPropertyValue("--text").trim() || "#f2e9dc";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        if (!running) return;
+
+        ctx.save();
+        if (shake > 0.2) {
+          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+          shake *= 0.84;
+        }
+
+        // Draw Grid
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const v = grid[r][c];
+            if (v === 1) {
+              ctx.fillStyle = "#2b2535";
+              ctx.strokeStyle = text;
+              ctx.lineWidth = 1;
+              ctx.fillRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+              ctx.strokeRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+            } else if (v === 2) {
+              ctx.fillStyle = accent2;
+              ctx.fillRect(c * TILE + 3, r * TILE + 3, TILE - 6, TILE - 6);
+              ctx.strokeStyle = bg;
+              ctx.strokeRect(c * TILE + 8, r * TILE + 8, TILE - 16, TILE - 16);
+            }
+          }
+        }
+
+        // Player Move with corner slide
+        const curCell = { r: Math.floor(player.y / TILE), c: Math.floor(player.x / TILE) };
+        let vx = 0, vy = 0;
+        if (keys["w"] || keys["arrowup"]) vy -= 1;
+        if (keys["s"] || keys["arrowdown"]) vy += 1;
+        if (keys["a"] || keys["arrowleft"]) vx -= 1;
+        if (keys["d"] || keys["arrowright"]) vx += 1;
+        if (vx || vy) {
+          const sp = player.speed;
+          if (vx && canWalk(player.x + vx * sp, player.y, 16, curCell)) player.x += vx * sp;
+          if (vy && canWalk(player.x, player.y + vy * sp, 16, curCell)) player.y += vy * sp;
+        }
+
+        // Items
+        for (let i = items.length - 1; i >= 0; i--) {
+          const it = items[i];
+          const ix = (it.c + 0.5) * TILE, iy = (it.r + 0.5) * TILE;
+          ctx.strokeStyle = accent;
+          ctx.strokeRect(ix - 12, iy - 12, 24, 24);
+          ctx.fillStyle = accent;
+          ctx.font = "bold 11px monospace";
+          ctx.fillText(it.kind, ix - 8, iy + 4);
+          if (Math.hypot(player.x - ix, player.y - iy) < 22) {
+            if (it.kind === "+B") player.maxBombs++;
+            else if (it.kind === "+R") player.range++;
+            else player.speed = Math.min(4.8, player.speed + 0.45);
+            score += 50;
+            sfx(420, 840, 0.12, "triangle", 0.08);
+            items.splice(i, 1);
+          }
+        }
+
+        // Bombs
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          const b = bombs[i];
+          b.fuse -= dt;
+          const bx = (b.c + 0.5) * TILE, by = (b.r + 0.5) * TILE;
+          const pulse = 13 + Math.sin(b.fuse * 14) * 3;
+          ctx.fillStyle = "#181420";
+          ctx.strokeStyle = b.fuse < 0.6 ? "#ff4d6d" : accent;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(bx, by, pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          if (b.fuse <= 0) detonate(b);
+        }
+
+        // Blasts
+        const pr = Math.floor(player.y / TILE), pc = Math.floor(player.x / TILE);
+        for (let i = blasts.length - 1; i >= 0; i--) {
+          const bl = blasts[i];
+          bl.life -= dt;
+          ctx.fillStyle = bl.life > 0.22 ? "#fff" : accent;
+          ctx.globalAlpha = Math.min(1, bl.life * 2.5);
+          for (const cell of bl.cells) {
+            ctx.fillRect(cell.c * TILE + 2, cell.r * TILE + 2, TILE - 4, TILE - 4);
+            if (cell.r === pr && cell.c === pc) { gameOver("CAUGHT IN BLAST"); return; }
+            for (let eIdx = enemies.length - 1; eIdx >= 0; eIdx--) {
+              const e = enemies[eIdx];
+              if (Math.floor(e.y / TILE) === cell.r && Math.floor(e.x / TILE) === cell.c) {
+                enemies.splice(eIdx, 1);
+                score += 150;
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+          if (bl.life <= 0) blasts.splice(i, 1);
+        }
+
+        // Enemies
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          const nx = e.x + e.dx * e.speed, ny = e.y + e.dy * e.speed;
+          if (canWalk(nx, ny, 16, null)) {
+            e.x = nx; e.y = ny;
+          } else {
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            const d = dirs[Math.floor(Math.random() * 4)];
+            e.dx = d[0]; e.dy = d[1];
+          }
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillRect(e.x - 14, e.y - 14, 28, 28);
+          ctx.fillStyle = "#000";
+          ctx.fillRect(e.x - 7, e.y - 5, 4, 5);
+          ctx.fillRect(e.x + 3, e.y - 5, 4, 5);
+          if (Math.hypot(e.x - player.x, e.y - player.y) < 24) { gameOver("DRONE COLLISION"); return; }
+        }
+
+        if (enemies.length === 0) {
+          score += 300 * stage;
+          sfx(300, 720, 0.25, "triangle", 0.09);
+          buildStage(stage + 1);
+        }
+
+        // Draw Player
+        ctx.fillStyle = accent;
+        ctx.fillRect(player.x - 14, player.y - 14, 28, 28);
+        ctx.fillStyle = bg;
+        ctx.fillRect(player.x - 7, player.y - 6, 5, 5);
+        ctx.fillRect(player.x + 2, player.y - 6, 5, 5);
+
+        ctx.restore();
+
+        hudStage.textContent = stage;
+        hudScore.textContent = score;
+        hudBombs.textContent = player.maxBombs;
+        hudRange.textContent = player.range;
+        hudEn.textContent = enemies.length;
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tank Arena — AmarNL Games</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .game-stage {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #tankCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .game-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .game-hud strong { color: var(--accent); }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 8, 14, 0.8);
+      text-align: center;
+      padding: 20px;
+      font-family: var(--mono);
+    }
+    .game-overlay.hidden { display: none; }
+    .game-overlay h2 { margin: 0 0 8px; color: var(--accent); font-size: 24px; }
+    .game-overlay p { margin: 0 0 16px; color: var(--muted); max-width: 460px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">GAME 01 // TOP-DOWN TANK BATTLE + RICOCHET PHYSICS</div>
+      <h1>Tank Arena</h1>
+      <p>Drive with <strong>WASD / Arrows</strong>, aim your turret with the <strong>Mouse</strong>, and click to fire <strong>ricocheting shells</strong>. Blast through destructible brick cover, dodge enemy bounces, and clear escalating armor waves.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to games]</a>
+        <button class="btn btn-primary" type="button" id="btnStart">[new mission]</button>
+        <button class="btn btn-primary" type="button" id="btnSfx">[sfx: on]</button>
+      </div>
+    </section>
+
+    <div class="game-stage">
+      <canvas id="tankCanvas"></canvas>
+      <div class="game-hud">
+        LEVEL: <strong id="hudLvl">1</strong> | SCORE: <strong id="hudScore">0</strong> | BEST: <strong id="hudBest">0</strong><br>
+        ARMOR: <strong id="hudHp">5/5</strong> | ENEMIES: <strong id="hudEn">0</strong> | SHELLS: <strong id="hudBounce">2 BOUNCES</strong>
+      </div>
+      <div class="game-overlay" id="overlay">
+        <h2 id="ovTitle">TANK ARENA</h2>
+        <p id="ovSub">WASD / Arrows to drive · Mouse to aim turret · Click to fire ricocheting shells</p>
+        <button class="btn btn-primary" type="button" id="ovBtn">[deploy tank]</button>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Field Manual</h2>
+      <table>
+        <thead><tr><th>Element</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td><code>Steel Walls</code></td><td>Indestructible — shells bounce cleanly off them (careful: your own bounced shells can hit you!).</td></tr>
+          <tr><td><code>Brick Blocks</code></td><td>Destructible cover — takes 2 shell hits to shatter.</td></tr>
+          <tr><td><code>[+HP] [RAPID]</code></td><td>Dropped by destroyed enemy tanks for hull repair or fast reload.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("games", "..");
+
+    (function () {
+      const canvas = document.getElementById("tankCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudLvl = document.getElementById("hudLvl");
+      const hudScore = document.getElementById("hudScore");
+      const hudBest = document.getElementById("hudBest");
+      const hudHp = document.getElementById("hudHp");
+      const hudEn = document.getElementById("hudEn");
+      const overlay = document.getElementById("overlay");
+      const ovTitle = document.getElementById("ovTitle");
+      const ovSub = document.getElementById("ovSub");
+
+      const COLS = 20, ROWS = 13, TILE = 40;
+      let W = COLS * TILE, H = ROWS * TILE;
+      canvas.width = W;
+      canvas.height = H;
+
+      let actx = null, sfxOn = true;
+      function sfx(f1, f2, dur, type, vol) {
+        if (!sfxOn) return;
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || "square";
+        o.frequency.setValueAtTime(f1, actx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), actx.currentTime + dur);
+        g.gain.setValueAtTime(vol || 0.08, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + dur);
+      }
+
+      let best = parseInt(localStorage.getItem("amarnl_tank_best") || "0", 10);
+      hudBest.textContent = best;
+
+      const keys = {};
+      let mx = W * 0.5, my = H * 0.5;
+      let grid = [], player = null, enemies = [], shells = [], sparks = [], drops = [];
+      let level = 1, score = 0, running = false, shake = 0;
+
+      function buildLevel(lvl) {
+        level = lvl;
+        shells = []; sparks = []; drops = []; enemies = [];
+        grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) grid[r][c] = 1; // steel
+            else if (r > 1 && r < ROWS - 2 && c > 2 && c < COLS - 3) {
+              if ((r % 3 === 0 && c % 4 === 0)) grid[r][c] = 1;
+              else if (Math.random() < 0.24) grid[r][c] = 2; // brick (2 hp -> stored as 2)
+            }
+          }
+        }
+        // Clear spawn area
+        for (let r = ROWS - 4; r < ROWS - 1; r++) for (let c = 1; c < 4; c++) grid[r][c] = 0;
+
+        if (!player) {
+          player = { x: 2.5 * TILE, y: (ROWS - 2.5) * TILE, hullA: 0, turrA: 0, hp: 5, maxHp: 5, cd: 0, rapid: 0, inv: 0 };
+        } else {
+          player.x = 2.5 * TILE; player.y = (ROWS - 2.5) * TILE; player.inv = 1.0;
+        }
+
+        const count = Math.min(8, 2 + lvl);
+        for (let i = 0; i < count; i++) {
+          let er = 1 + Math.floor(Math.random() * (ROWS - 4));
+          let ec = 5 + Math.floor(Math.random() * (COLS - 6));
+          grid[er][ec] = 0;
+          const fast = i % 3 === 1;
+          enemies.push({
+            x: (ec + 0.5) * TILE,
+            y: (er + 0.5) * TILE,
+            hullA: Math.random() * Math.PI * 2,
+            turrA: Math.PI,
+            hp: fast ? 1 : (lvl >= 3 ? 3 : 2),
+            speed: fast ? 1.85 : 1.15,
+            cd: 0.8 + Math.random(),
+            turnT: 0,
+            fast
+          });
+        }
+      }
+
+      function startGame() {
+        score = 0;
+        player = null;
+        buildLevel(1);
+        running = true;
+        overlay.classList.add("hidden");
+        sfx(160, 420, 0.2, "sawtooth", 0.08);
+      }
+
+      function circleHitsWall(x, y, rad) {
+        const minC = Math.floor((x - rad) / TILE), maxC = Math.floor((x + rad) / TILE);
+        const minR = Math.floor((y - rad) / TILE), maxR = Math.floor((y + rad) / TILE);
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (r < 0 || r >= ROWS || c < 0 || c >= COLS || grid[r][c] > 0) return { r, c, type: grid[r]?.[c] ?? 1 };
+          }
+        }
+        return null;
+      }
+
+      function fireShell(x, y, angle, owner) {
+        shells.push({
+          x: x + Math.cos(angle) * 20,
+          y: y + Math.sin(angle) * 20,
+          vx: Math.cos(angle) * 5.6,
+          vy: Math.sin(angle) * 5.6,
+          bounces: 2,
+          owner,
+          safeT: 0.14
+        });
+        sfx(owner === "p" ? 260 : 190, 65, 0.12, "square", 0.06);
+      }
+
+      function burst(x, y, col, n) {
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 4;
+          sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, col });
+        }
+      }
+
+      window.addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; });
+      window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+      canvas.addEventListener("pointermove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        mx = ((e.clientX - r.left) / r.width) * W;
+        my = ((e.clientY - r.top) / r.height) * H;
+      });
+      canvas.addEventListener("pointerdown", () => {
+        if (!running || !player || player.cd > 0) return;
+        player.cd = player.rapid > 0 ? 0.16 : 0.34;
+        fireShell(player.x, player.y, player.turrA, "p");
+      });
+
+      document.getElementById("btnStart").addEventListener("click", startGame);
+      document.getElementById("ovBtn").addEventListener("click", startGame);
+      document.getElementById("btnSfx").addEventListener("click", (e) => {
+        sfxOn = !sfxOn;
+        e.target.textContent = sfxOn ? "[sfx: on]" : "[sfx: off]";
+        e.target.classList.toggle("btn-primary", sfxOn);
+      });
+
+      function drawTank(x, y, hullA, turrA, col, inv) {
+        if (inv > 0 && Math.floor(inv * 14) % 2 === 0) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.save();
+        ctx.rotate(hullA);
+        ctx.fillStyle = "#141218";
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.fillRect(-13, -11, 26, 22);
+        ctx.strokeRect(-13, -11, 26, 22);
+        // Treads
+        ctx.fillStyle = col;
+        ctx.fillRect(-13, -13, 26, 3);
+        ctx.fillRect(-13, 10, 26, 3);
+        ctx.restore();
+
+        ctx.rotate(turrA);
+        ctx.fillStyle = col;
+        ctx.fillRect(0, -2.5, 20, 5);
+        ctx.fillRect(-6, -6, 12, 12);
+        ctx.restore();
+      }
+
+      function loop() {
+        requestAnimationFrame(loop);
+        const dt = 0.016;
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#100c16";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const text = cs.getPropertyValue("--text").trim() || "#f2e9dc";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (!running) return;
+
+        ctx.save();
+        if (shake > 0.2) {
+          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+          shake *= 0.85;
+        }
+
+        // Draw Arena Grid
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const v = grid[r][c];
+            if (v === 1) {
+              ctx.fillStyle = "#2b2535";
+              ctx.strokeStyle = text;
+              ctx.lineWidth = 1;
+              ctx.fillRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+              ctx.strokeRect(c * TILE + 1, r * TILE + 1, TILE - 2, TILE - 2);
+            } else if (v >= 2) {
+              ctx.fillStyle = v === 2 ? accent2 : "#7c5238";
+              ctx.fillRect(c * TILE + 2, r * TILE + 2, TILE - 4, TILE - 4);
+            }
+          }
+        }
+
+        // Player Movement
+        if (player.cd > 0) player.cd -= dt;
+        if (player.rapid > 0) player.rapid -= dt;
+        if (player.inv > 0) player.inv -= dt;
+
+        let dx = 0, dy = 0;
+        if (keys["w"] || keys["arrowup"]) dy -= 1;
+        if (keys["s"] || keys["arrowdown"]) dy += 1;
+        if (keys["a"] || keys["arrowleft"]) dx -= 1;
+        if (keys["d"] || keys["arrowright"]) dx += 1;
+        if (dx || dy) {
+          const l = Math.hypot(dx, dy);
+          const nx = player.x + (dx / l) * 2.5, ny = player.y + (dy / l) * 2.5;
+          if (!circleHitsWall(nx, player.y, 13)) player.x = nx;
+          if (!circleHitsWall(player.x, ny, 13)) player.y = ny;
+          player.hullA = Math.atan2(dy, dx);
+        }
+        player.turrA = Math.atan2(my - player.y, mx - player.x);
+
+        // Enemies
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          e.turnT -= dt;
+          if (e.turnT <= 0) {
+            e.turnT = 1.0 + Math.random() * 1.5;
+            e.hullA = Math.atan2(player.y - e.y, player.x - e.x) + (Math.random() - 0.5) * 1.4;
+          }
+          const nx = e.x + Math.cos(e.hullA) * e.speed;
+          const ny = e.y + Math.sin(e.hullA) * e.speed;
+          if (!circleHitsWall(nx, ny, 13)) { e.x = nx; e.y = ny; }
+          else e.hullA += Math.PI * 0.65;
+
+          e.turrA = Math.atan2(player.y - e.y, player.x - e.x);
+          e.cd -= dt;
+          if (e.cd <= 0) {
+            e.cd = e.fast ? 1.4 : 1.9;
+            fireShell(e.x, e.y, e.turrA, "e");
+          }
+          drawTank(e.x, e.y, e.hullA, e.turrA, e.fast ? "#ff7a59" : "#ff4d6d", 0);
+        }
+
+        if (enemies.length === 0) {
+          score += 200 * level;
+          sfx(320, 640, 0.25, "triangle", 0.09);
+          buildLevel(level + 1);
+        }
+
+        // Shells + Ricochet
+        for (let i = shells.length - 1; i >= 0; i--) {
+          const s = shells[i];
+          if (s.safeT > 0) s.safeT -= dt;
+
+          const hx = circleHitsWall(s.x + s.vx, s.y, 4);
+          if (hx) {
+            if (hx.type >= 2) {
+              grid[hx.r][hx.c] = hx.type === 2 ? 3 : 0;
+              burst(s.x, s.y, accent2, 6);
+              shells.splice(i, 1);
+              continue;
+            }
+            if (s.bounces > 0) { s.vx *= -1; s.bounces--; sfx(500, 320, 0.04, "sine", 0.04); }
+            else { shells.splice(i, 1); continue; }
+          }
+          const hy = circleHitsWall(s.x, s.y + s.vy, 4);
+          if (hy) {
+            if (hy.type >= 2) {
+              grid[hy.r][hy.c] = hy.type === 2 ? 3 : 0;
+              burst(s.x, s.y, accent2, 6);
+              shells.splice(i, 1);
+              continue;
+            }
+            if (s.bounces > 0) { s.vy *= -1; s.bounces--; sfx(500, 320, 0.04, "sine", 0.04); }
+            else { shells.splice(i, 1); continue; }
+          }
+
+          s.x += s.vx; s.y += s.vy;
+          ctx.fillStyle = s.owner === "p" ? accent : "#ff4d6d";
+          ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+
+          // Hit Enemy
+          if (s.owner === "p") {
+            let hit = false;
+            for (let j = enemies.length - 1; j >= 0; j--) {
+              const e = enemies[j];
+              if (Math.hypot(s.x - e.x, s.y - e.y) < 16) {
+                e.hp--;
+                burst(s.x, s.y, accent, 8);
+                if (e.hp <= 0) {
+                  enemies.splice(j, 1);
+                  score += 100;
+                  shake = 10;
+                  sfx(160, 40, 0.22, "sawtooth", 0.12);
+                  burst(e.x, e.y, "#ff5c5c", 18);
+                  if (Math.random() < 0.35) drops.push({ x: e.x, y: e.y, kind: Math.random() < 0.5 ? "+HP" : "RAPID" });
+                }
+                hit = true;
+                break;
+              }
+            }
+            if (hit) { shells.splice(i, 1); continue; }
+          }
+
+          // Hit Player
+          if (s.safeT <= 0 && Math.hypot(s.x - player.x, s.y - player.y) < 15) {
+            shells.splice(i, 1);
+            if (player.inv <= 0) {
+              player.hp--;
+              player.inv = 1.0;
+              shake = 14;
+              sfx(140, 35, 0.25, "sawtooth", 0.14);
+              if (player.hp <= 0) {
+                running = false;
+                if (score > best) { best = score; localStorage.setItem("amarnl_tank_best", String(best)); hudBest.textContent = best; }
+                ovTitle.textContent = "TANK DESTROYED // SCORE: " + score;
+                ovSub.textContent = "Cleared up to Level " + level + " · Best: " + best;
+                overlay.classList.remove("hidden");
+              }
+            }
+          }
+        }
+
+        // Drops
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          ctx.strokeStyle = accent;
+          ctx.strokeRect(d.x - 14, d.y - 10, 28, 20);
+          ctx.fillStyle = accent;
+          ctx.font = "bold 9px monospace";
+          ctx.fillText(d.kind, d.x - 12, d.y + 3);
+          if (Math.hypot(d.x - player.x, d.y - player.y) < 22) {
+            if (d.kind === "+HP") player.hp = Math.min(player.maxHp, player.hp + 1);
+            else player.rapid = 8;
+            sfx(400, 800, 0.14, "triangle", 0.08);
+            drops.splice(i, 1);
+          }
+        }
+
+        drawTank(player.x, player.y, player.hullA, player.turrA, accent, player.inv);
+
+        // Sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.x += sp.vx; sp.y += sp.vy; sp.life -= dt * 1.6;
+          ctx.fillStyle = sp.col;
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.fillRect(sp.x, sp.y, 3, 3);
+          ctx.globalAlpha = 1;
+          if (sp.life <= 0) sparks.splice(i, 1);
+        }
+
+        ctx.restore();
+
+        hudLvl.textContent = level;
+        hudScore.textContent = score;
+        hudHp.textContent = player.hp + "/" + player.maxHp;
+        hudEn.textContent = enemies.length;
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

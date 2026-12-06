@@ -3,8 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D &amp; SVG Lab — AmarNL</title>
+  <title>Engineering Lab — AmarNL</title>
   <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .lab-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .lab-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .lab-card.hidden { display: none; }
+    .lab-card h3 {
+      margin: 6px 0 8px;
+      font-size: 16px;
+    }
+    .lab-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lab-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--accent-text);
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+  </style>
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
@@ -12,74 +64,130 @@
 
   <main class="container">
     <section class="hero" id="hero">
-      <div class="eyebrow">INTERACTIVE 3D &amp; SVG PLAYGROUND</div>
-      <h1>Visual Effects &amp; Physics Lab</h1>
-      <p>Test the 4D Tesseract, mirrored 3D wave meshes, interactive SVG widgets, and the 5-second growing/imploding bouncing 3D sphere. Click <strong>bg: only</strong> in the top bar for full-screen mode.</p>
+      <div class="eyebrow">INTERACTIVE 3D, GPU SHADER &amp; PHYSICS LABORATORY</div>
+      <h1>AmarNL Engineering Lab</h1>
+      <p>Zero-dependency browser experiments built with <strong>WebGL2 GLSL shaders</strong>, <strong>floating-point ping-pong FBOs</strong>, <strong>Barnes–Hut spatial trees</strong>, <strong>analytical Inverse Kinematics</strong>, and <strong>procedural WebAudio DSP</strong>. Looking for playable games? Visit the <a href="../games/index.html" style="color:var(--accent);text-decoration:underline;">Games Arcade</a>.</p>
       <div class="btn-row">
-        <button class="btn btn-primary" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('implosion')">[run: implosion sphere]</button>
-        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.implodeNow()">[trigger implosion now]</button>
+        <button class="btn btn-primary" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('implosion')">[bg: implosion sphere]</button>
+        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.implodeNow()">[trigger implosion]</button>
         <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.pulse()">[fire 3D pulse]</button>
-        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('extreme')">[mode: extreme]</button>
+        <button class="btn" type="button" onclick="window.amarnlLab && window.amarnlLab.setFx('extreme')">[bg: extreme]</button>
+        <a class="btn" href="../games/index.html">[open games arcade -&gt;]</a>
       </div>
     </section>
 
     <section class="panel">
-      <h2>Advanced GPU &amp; Physics Experiments</h2>
-      <p>Standalone interactive engineering demos built with WebGL2 fragment shaders, floating-point ping-pong FBOs, WebAudio DSP synthesis, and custom spatial data structures — all running locally at 60 FPS.</p>
-      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px;">
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 01 // WEBGL2 + WEBAUDIO</div>
-          <h3 style="margin:6px 0;">SDF Raymarcher &amp; FFT Synth</h3>
-          <p style="font-size:13px;color:var(--muted);">4D Mandelbulb, Menger lattice, Liquid CSG &amp; Gyroid with tetrahedron normals, soft shadows, AO, and live FM audio FFT.</p>
-          <a class="btn btn-primary" href="./raymarcher.html">[open raymarcher]</a>
+      <h2>Experiments Directory (01–07)</h2>
+      <div class="filter-bar" role="group" aria-label="Filter experiments">
+        <button class="btn btn-primary" type="button" data-filter="all">[all labs (7)]</button>
+        <button class="btn" type="button" data-filter="gpu">[gpu / shaders]</button>
+        <button class="btn" type="button" data-filter="physics">[physics / astrophysics]</button>
+        <button class="btn" type="button" data-filter="anim">[animation / IK]</button>
+      </div>
+
+      <div class="lab-grid" id="labGrid">
+        <article class="lab-card" data-cat="gpu">
+          <div>
+            <div class="eyebrow">LAB 01 // WEBGL2 + WEBAUDIO</div>
+            <h3>SDF Raymarcher &amp; FFT Synth</h3>
+            <p>Real-time GPU fragment raymarcher with 4D Mandelbulb, Menger lattice, Liquid CSG &amp; Gyroid, soft penumbra shadows, 5-step AO, and live FM audio FFT modulation.</p>
+            <div class="tag-row">
+              <span class="lab-tag">GLSL ES 3.00</span>
+              <span class="lab-tag">SDF + AO</span>
+              <span class="lab-tag">WebAudio FFT</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./raymarcher.html">[launch raymarcher]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 02 // RGBA16F PING-PONG FBO</div>
-          <h3 style="margin:6px 0;">Navier–Stokes &amp; Turing PDE</h3>
-          <p style="font-size:13px;color:var(--muted);">GPU Eulerian fluid solver with Jacobi Poisson pressure + vorticity confinement, switchable with Gray–Scott morphogenesis.</p>
-          <a class="btn btn-primary" href="./fluid.html">[open fluid solver]</a>
+
+        <article class="lab-card" data-cat="gpu physics">
+          <div>
+            <div class="eyebrow">LAB 02 // RGBA16F PING-PONG FBO</div>
+            <h3>Navier–Stokes Fluid &amp; Turing PDE</h3>
+            <p>Incompressible Eulerian fluid solver with vorticity confinement &amp; 20-pass Jacobi Poisson pressure solver, switchable with a Gray–Scott Reaction–Diffusion PDE.</p>
+            <div class="tag-row">
+              <span class="lab-tag">RGBA16F FBO</span>
+              <span class="lab-tag">Jacobi Solver</span>
+              <span class="lab-tag">Gray–Scott PDE</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./fluid.html">[launch fluid solver]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 03 // QUADTREE + PBD</div>
-          <h3 style="margin:6px 0;">Barnes–Hut O(N log N) &amp; Cloth</h3>
-          <p style="font-size:13px;color:var(--muted);">1,400+ body recursive quadtree gravity simulator with live tree overlay, 5s implosion orb, and tearable Verlet cloth.</p>
-          <a class="btn btn-primary" href="./nbody.html">[open n-body sim]</a>
+
+        <article class="lab-card" data-cat="physics">
+          <div>
+            <div class="eyebrow">LAB 03 // QUADTREE + PBD</div>
+            <h3>Barnes–Hut O(N log N) &amp; Cloth</h3>
+            <p>Recursive Quadtree multipole gravity simulator for 1,400+ stars with live spatial tree overlay &amp; 5s implosion orb, plus a tearable Verlet constraint cloth.</p>
+            <div class="tag-row">
+              <span class="lab-tag">Quadtree</span>
+              <span class="lab-tag">Verlet PBD</span>
+              <span class="lab-tag">Tearable Mesh</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./nbody.html">[launch n-body sim]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 04 // PLANETARY SHADER</div>
-          <h3 style="margin:6px 0;">Procedural 3D Planets &amp; Rings</h3>
-          <p style="font-size:13px;color:var(--muted);">Ray-sphere FBM continents, ocean speculars, Rayleigh atmospheric scattering, shadow-casting rings, and orbiting moons.</p>
-          <a class="btn btn-primary" href="./planets.html">[open planets]</a>
+
+        <article class="lab-card" data-cat="gpu physics">
+          <div>
+            <div class="eyebrow">LAB 04 // PLANETARY SHADER</div>
+            <h3>Procedural 3D Planets &amp; Rings</h3>
+            <p>Ray-sphere FBM continents, ocean speculars, cloud layers, Fresnel atmospheric rim scattering, shadow-casting planetary rings, and orbiting moons.</p>
+            <div class="tag-row">
+              <span class="lab-tag">3D FBM</span>
+              <span class="lab-tag">Ray-Sphere</span>
+              <span class="lab-tag">Atmosphere</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./planets.html">[launch planets]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 05 // RELATIVISTIC OPTICS</div>
-          <h3 style="margin:6px 0;">3D Stars &amp; Black Hole Lensing</h3>
-          <p style="font-size:13px;color:var(--muted);">3,200+ blackbody spectral stars with Schwarzschild Einstein-ring lensing, constellation mesh, and supernovae.</p>
-          <a class="btn btn-primary" href="./stars.html">[open starfield]</a>
+
+        <article class="lab-card" data-cat="physics">
+          <div>
+            <div class="eyebrow">LAB 05 // RELATIVISTIC OPTICS</div>
+            <h3>3D Stars &amp; Black Hole Lensing</h3>
+            <p>3,200+ Harvard spectral class stars with cursor-steered Schwarzschild Einstein-ring gravitational lensing, hyperdrive warp, constellations, and supernovae.</p>
+            <div class="tag-row">
+              <span class="lab-tag">Einstein Ring</span>
+              <span class="lab-tag">3D Projection</span>
+              <span class="lab-tag">Blackbody</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./stars.html">[launch starfield]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 06 // ANALYTICAL IK</div>
-          <h3 style="margin:6px 0;">Procedural IK Walking Feet</h3>
-          <p style="font-size:13px;color:var(--muted);">2-Bone Law-of-Cosines IK bipedal, quadruped &amp; hexapod feet adapting live to hills, stairs, and sculpted terrain.</p>
-          <a class="btn btn-primary" href="./walker.html">[open walking feet]</a>
+
+        <article class="lab-card" data-cat="anim physics">
+          <div>
+            <div class="eyebrow">LAB 06 // ANALYTICAL IK</div>
+            <h3>Procedural IK Walking Feet</h3>
+            <p>2-Bone Law-of-Cosines IK bipedal, quadruped &amp; hexapod feet with cycloid swing trajectories, slope-aligned ankles, and live mouse-sculpted terrain.</p>
+            <div class="tag-row">
+              <span class="lab-tag">2-Bone IK</span>
+              <span class="lab-tag">Gait Engine</span>
+              <span class="lab-tag">Terrain Sculpt</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./walker.html">[launch walking feet]</a>
         </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 07 // ANIME &amp; CARTOON RIG</div>
-          <h3 style="margin:6px 0;">Anime &amp; Cartoon Action Studio</h3>
-          <p style="font-size:13px;color:var(--muted);">Cel-shaded &amp; rubber-hose character doing sprints, katana slashes, aura beams, backflips &amp; dances with Verlet scarf + manga FX.</p>
-          <a class="btn btn-primary" href="./anime.html">[open anime studio]</a>
-        </article>
-        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
-          <div class="eyebrow">LAB 08 // 60FPS ARCADE ENGINE</div>
-          <h3 style="margin:6px 0;">Singularity Breach (Game)</h3>
-          <p style="font-size:13px;color:var(--muted);">Vector arena shooter with Phase-Dash, Gravity Implosion Bombs, Dreadnought Bosses, power-ups &amp; WebAudio SFX.</p>
-          <a class="btn btn-primary" href="./game.html">[play game]</a>
+
+        <article class="lab-card" data-cat="anim">
+          <div>
+            <div class="eyebrow">LAB 07 // ANIME &amp; CARTOON RIG</div>
+            <h3>Anime &amp; Cartoon Action Studio</h3>
+            <p>Cel-shaded &amp; 1930s rubber-hose character rig performing sprints, katana smear slashes, ki beams, backflips &amp; dances with Verlet scarf physics.</p>
+            <div class="tag-row">
+              <span class="lab-tag">Cel-Shading</span>
+              <span class="lab-tag">Verlet Scarf</span>
+              <span class="lab-tag">Smear Frames</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./anime.html">[launch anime studio]</a>
         </article>
       </div>
     </section>
 
     <section class="panel">
-      <h2>How the Interactive Controls Work</h2>
+      <h2>Background HUD &amp; Widget Guide</h2>
       <table>
         <thead>
           <tr><th>Control</th><th>Action</th></tr>
@@ -98,8 +206,8 @@
             <td>Spawns a 3D wireframe sphere bouncing off the viewport edges, growing larger every second, then <strong>imploding at 5.0s</strong> into a shockwave &amp; particle burst.</td>
           </tr>
           <tr>
-            <td><strong>Empty Space Click</strong></td>
-            <td>Click anywhere outside cards/buttons to launch a 3D ripple across the wave mesh and boost 4D rotation.</td>
+            <td><strong>Empty Space / <code>bg: only</code></strong></td>
+            <td>Click empty space to launch a 3D ripple; click <code>bg: only</code> in the top bar for full-screen background inspection.</td>
           </tr>
         </tbody>
       </table>
@@ -112,6 +220,18 @@
   <script>
     initSiteShell("lab", "..");
     if (window.amarnlLab) window.amarnlLab.setFx("implosion");
+
+    document.querySelectorAll("[data-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("btn-primary"));
+        btn.classList.add("btn-primary");
+        const f = btn.getAttribute("data-filter");
+        document.querySelectorAll("#labGrid .lab-card").forEach((card) => {
+          const cats = card.getAttribute("data-cat") || "";
+          card.classList.toggle("hidden", f !== "all" && !cats.includes(f));
+        });
+      });
+    });
   </script>
 </body>
 </html>

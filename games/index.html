@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games Arcade — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .game-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .game-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .game-card h3 { margin: 6px 0 8px; font-size: 17px; }
+    .game-card p { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .game-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--accent-text);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero" id="hero">
+      <div class="eyebrow">BROWSER ARCADE // ZERO-DEPENDENCY CANVAS GAMES</div>
+      <h1>AmarNL Games Arcade</h1>
+      <p>Playable 60 FPS HTML5 Canvas games with procedural WebAudio sound effects, local high-score saving, and live theme integration. Looking for GPU shaders &amp; physics demos? Check out the <a href="../lab/index.html" style="color:var(--accent);text-decoration:underline;">Engineering Lab</a>.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./tank.html">[play: tank arena]</a>
+        <a class="btn btn-primary" href="./bomber.html">[play: grid bomber]</a>
+        <a class="btn" href="../lab/game.html">[play: singularity breach]</a>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Available Games</h2>
+      <div class="games-grid">
+        <article class="game-card">
+          <div>
+            <div class="eyebrow">GAME 01 // TOP-DOWN TANK DUEL</div>
+            <h3>Tank Arena</h3>
+            <p>Drive your tank through destructible brick cover, aim your turret, and fire shells that ricochet off steel walls to outsmart enemy armor waves.</p>
+            <div class="tag-row">
+              <span class="game-tag">WASD + Mouse</span>
+              <span class="game-tag">Ricochet Shells</span>
+              <span class="game-tag">Destructible Map</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./tank.html">[launch tank arena]</a>
+        </article>
+
+        <article class="game-card">
+          <div>
+            <div class="eyebrow">GAME 02 // BOMBERMAN-STYLE</div>
+            <h3>Grid Bomber</h3>
+            <p>Classic grid-based bomb arena: blow up crates for +Bomb, +Range, and +Speed upgrades, trigger chain-reaction blasts, and clear patrolling drones.</p>
+            <div class="tag-row">
+              <span class="game-tag">WASD + Space</span>
+              <span class="game-tag">Chain Blasts</span>
+              <span class="game-tag">Power-Ups</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="./bomber.html">[launch grid bomber]</a>
+        </article>
+
+        <article class="game-card">
+          <div>
+            <div class="eyebrow">GAME 03 // VECTOR ARENA SHOOTER</div>
+            <h3>Singularity Breach</h3>
+            <p>Fast-paced 60 FPS vector shooter with Phase-Dash, Gravity Implosion Bombs, triple/rapid weapon drops, and Dreadnought Bosses every 5 waves.</p>
+            <div class="tag-row">
+              <span class="game-tag">WASD + Mouse</span>
+              <span class="game-tag">Phase Dash</span>
+              <span class="game-tag">Boss Waves</span>
+            </div>
+          </div>
+          <a class="btn btn-primary" href="../lab/game.html">[launch singularity breach]</a>
+        </article>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("games", "..");
+  </script>
+</body>
+</html>
