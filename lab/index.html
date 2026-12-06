@@ -24,6 +24,31 @@
     </section>
 
     <section class="panel">
+      <h2>Advanced GPU &amp; Physics Experiments</h2>
+      <p>Standalone interactive engineering demos built with WebGL2 fragment shaders, floating-point ping-pong FBOs, WebAudio DSP synthesis, and custom spatial data structures — all running locally at 60 FPS.</p>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px;">
+        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
+          <div class="eyebrow">LAB 01 // WEBGL2 + WEBAUDIO</div>
+          <h3 style="margin:6px 0;">SDF Raymarcher &amp; FFT Synth</h3>
+          <p style="font-size:13px;color:var(--muted);">4D Mandelbulb, Menger lattice, Liquid CSG &amp; Gyroid with tetrahedron normals, soft shadows, AO, and live FM audio FFT.</p>
+          <a class="btn btn-primary" href="./raymarcher.html">[open raymarcher]</a>
+        </article>
+        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
+          <div class="eyebrow">LAB 02 // RGBA16F PING-PONG FBO</div>
+          <h3 style="margin:6px 0;">Navier–Stokes &amp; Turing PDE</h3>
+          <p style="font-size:13px;color:var(--muted);">GPU Eulerian fluid solver with Jacobi Poisson pressure + vorticity confinement, switchable with Gray–Scott morphogenesis.</p>
+          <a class="btn btn-primary" href="./fluid.html">[open fluid solver]</a>
+        </article>
+        <article class="card" style="border:1px solid var(--border);background:var(--surface-2);padding:14px;">
+          <div class="eyebrow">LAB 03 // QUADTREE + PBD</div>
+          <h3 style="margin:6px 0;">Barnes–Hut O(N log N) &amp; Cloth</h3>
+          <p style="font-size:13px;color:var(--muted);">1,400+ body recursive quadtree gravity simulator with live tree overlay, 5s implosion orb, and tearable Verlet cloth.</p>
+          <a class="btn btn-primary" href="./nbody.html">[open n-body sim]</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>How the Interactive Controls Work</h2>
       <table>
         <thead>

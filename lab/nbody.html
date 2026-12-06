@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barnes–Hut Quadtree &amp; Verlet Cloth — AmarNL Lab</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #simCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .lab-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.8);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .lab-hud strong { color: var(--accent); }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .ctrl-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl-box label span { color: var(--accent); }
+    .ctrl-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LAB 03 // COMPUTATIONAL GEOMETRY &amp; PBD PHYSICS</div>
+      <h1>Barnes–Hut O(N log N) Gravity &amp; Tearable Cloth</h1>
+      <p>From-scratch recursive <strong>Barnes–Hut Quadtree</strong> multipole solver simulating 1,800 mutually-gravitating stars at 60 FPS (with live quadtree subdivision overlay + 5-second implosion singularity), switchable with a <strong>Position-Based Dynamics (PBD) Verlet Tearable Lattice</strong>.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <button class="btn btn-primary" type="button" data-sim="barnes">[01: barnes-hut galaxy]</button>
+        <button class="btn" type="button" data-sim="cloth">[02: verlet tearable cloth]</button>
+        <button class="btn" type="button" id="btnTree">[quadtree overlay: on]</button>
+        <button class="btn" type="button" id="btnSingularity">[spawn 5s implosion orb]</button>
+        <button class="btn" type="button" id="btnReset">[reset sim]</button>
+      </div>
+    </section>
+
+    <div class="lab-stage">
+      <canvas id="simCanvas"></canvas>
+      <div class="lab-hud" id="hud">
+        ENGINE: <strong id="hudEngine">BARNES_HUT_QUADTREE</strong> | FPS: <strong id="hudFps">60</strong><br>
+        NODES / LINKS: <strong id="hudNodes">0</strong> | SOLVER: <strong id="hudMs">0.0ms</strong><br>
+        <span id="hudHint">CLICK: SPAWN ATTRACTOR | DRAG: STIR ORBIT</span>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Solver Parameters</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>barnes-hut theta (θ) <span id="valTheta">0.65</span></label>
+          <input type="range" id="rngTheta" min="0.2" max="1.4" step="0.05" value="0.65" />
+        </div>
+        <div class="ctrl-box">
+          <label>gravity / wind force <span id="valForce">1.00x</span></label>
+          <input type="range" id="rngForce" min="0.2" max="2.5" step="0.05" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>cloth tear threshold <span id="valTear">38px</span></label>
+          <input type="range" id="rngTear" min="20" max="85" step="1" value="38" />
+        </div>
+        <div class="ctrl-box">
+          <label>star count <span id="valCount">1400</span></label>
+          <input type="range" id="rngCount" min="400" max="2600" step="100" value="1400" />
+        </div>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+
+    (function () {
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudEngine = document.getElementById("hudEngine");
+      const hudFps = document.getElementById("hudFps");
+      const hudNodes = document.getElementById("hudNodes");
+      const hudMs = document.getElementById("hudMs");
+      const hudHint = document.getElementById("hudHint");
+      const btnTree = document.getElementById("btnTree");
+
+      let W = 800, H = 520;
+      const state = {
+        mode: "barnes",
+        showTree: true,
+        theta: 0.65,
+        force: 1.0,
+        tearDist: 38,
+        count: 1400,
+        down: false,
+        mx: 0, my: 0,
+        pmx: 0, pmy: 0
+      };
+
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = canvas.width = Math.max(320, Math.floor(r.width));
+        H = canvas.height = Math.max(240, Math.floor(r.height));
+      }
+      window.addEventListener("resize", () => { resize(); initCloth(); });
+      resize();
+
+      // --- 1. BARNES-HUT QUADTREE ---
+      class QuadNode {
+        constructor(cx, cy, half) {
+          this.cx = cx; this.cy = cy; this.half = half;
+          this.mass = 0; this.comX = 0; this.comY = 0;
+          this.body = null;
+          this.nw = null; this.ne = null; this.sw = null; this.se = null;
+        }
+        subdivide() {
+          const h = this.half * 0.5;
+          this.nw = new QuadNode(this.cx - h, this.cy - h, h);
+          this.ne = new QuadNode(this.cx + h, this.cy - h, h);
+          this.sw = new QuadNode(this.cx - h, this.cy + h, h);
+          this.se = new QuadNode(this.cx + h, this.cy + h, h);
+        }
+        insert(b, depth) {
+          if (depth > 18) return;
+          if (this.mass === 0 && !this.nw) {
+            this.body = b;
+            this.mass = b.m;
+            this.comX = b.x;
+            this.comY = b.y;
+            return;
+          }
+          if (!this.nw) {
+            this.subdivide();
+            const old = this.body;
+            this.body = null;
+            if (old) this.placeChild(old, depth + 1);
+          }
+          this.placeChild(b, depth + 1);
+          const total = this.mass + b.m;
+          this.comX = (this.comX * this.mass + b.x * b.m) / total;
+          this.comY = (this.comY * this.mass + b.y * b.m) / total;
+          this.mass = total;
+        }
+        placeChild(b, depth) {
+          if (b.x < this.cx) {
+            if (b.y < this.cy) this.nw.insert(b, depth);
+            else this.sw.insert(b, depth);
+          } else {
+            if (b.y < this.cy) this.ne.insert(b, depth);
+            else this.se.insert(b, depth);
+          }
+        }
+      }
+
+      let bodies = [];
+      let singularity = null;
+
+      function initGalaxy() {
+        bodies = [];
+        const cx = W * 0.5, cy = H * 0.5;
+        // Central supermassive core
+        bodies.push({ x: cx, y: cy, vx: 0, vy: 0, m: 420, core: true });
+        for (let i = 1; i < state.count; i++) {
+          const arm = i % 2;
+          const dist = 24 + Math.pow(Math.random(), 0.72) * Math.min(W, H) * 0.44;
+          const angle = dist * 0.025 + arm * Math.PI + (Math.random() - 0.5) * 0.65;
+          const x = cx + Math.cos(angle) * dist;
+          const y = cy + Math.sin(angle) * dist;
+          const speed = Math.sqrt((420 * 0.42 * state.force) / Math.max(dist, 16));
+          const vx = -Math.sin(angle) * speed + (Math.random() - 0.5) * 0.25;
+          const vy = Math.cos(angle) * speed + (Math.random() - 0.5) * 0.25;
+          bodies.push({ x, y, vx, vy, m: 0.8 + Math.random() * 1.4, core: false });
+        }
+      }
+      initGalaxy();
+
+      function spawnSingularity(x, y) {
+        singularity = {
+          x: x ?? W * 0.5,
+          y: y ?? H * 0.5,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() - 0.5) * 3.2,
+          age: 0,
+          maxAge: 5.0
+        };
+      }
+
+      // --- 2. PBD VERLET TEARABLE CLOTH ---
+      let pts = [], links = [];
+      function initCloth() {
+        pts = []; links = [];
+        const cols = 34, rows = 20;
+        const spacing = Math.min((W - 80) / cols, (H - 100) / rows);
+        const startX = (W - cols * spacing) * 0.5;
+        const startY = 36;
+        for (let y = 0; y <= rows; y++) {
+          for (let x = 0; x <= cols; x++) {
+            const px = startX + x * spacing;
+            const py = startY + y * spacing;
+            pts.push({
+              x: px, y: py, ox: px, oy: py,
+              pinned: y === 0 && (x % 4 === 0 || x === cols)
+            });
+            if (x > 0) links.push({ a: y * (cols + 1) + x - 1, b: y * (cols + 1) + x, len: spacing, alive: true });
+            if (y > 0) links.push({ a: (y - 1) * (cols + 1) + x, b: y * (cols + 1) + x, len: spacing, alive: true });
+          }
+        }
+      }
+      initCloth();
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const r = canvas.getBoundingClientRect();
+        state.mx = state.pmx = e.clientX - r.left;
+        state.my = state.pmy = e.clientY - r.top;
+        state.down = true;
+        if (state.mode === "barnes") spawnSingularity(state.mx, state.my);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        state.pmx = state.mx; state.pmy = state.my;
+        state.mx = e.clientX - r.left;
+        state.my = e.clientY - r.top;
+      });
+      window.addEventListener("pointerup", () => { state.down = false; });
+
+      document.querySelectorAll("[data-sim]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-sim]").forEach((x) => x.classList.remove("btn-primary"));
+          b.classList.add("btn-primary");
+          state.mode = b.getAttribute("data-sim");
+          hudEngine.textContent = state.mode === "barnes" ? "BARNES_HUT_QUADTREE" : "PBD_VERLET_CLOTH";
+          hudHint.textContent = state.mode === "barnes"
+            ? "CLICK: SPAWN 5S IMPLOSION SINGULARITY"
+            : "DRAG CLOTH TO STRETCH & TEAR LINKS";
+        });
+      });
+      btnTree.addEventListener("click", () => {
+        state.showTree = !state.showTree;
+        btnTree.textContent = state.showTree ? "[quadtree overlay: on]" : "[quadtree overlay: off]";
+      });
+      document.getElementById("btnSingularity").addEventListener("click", () => {
+        spawnSingularity(W * (0.3 + Math.random() * 0.4), H * (0.3 + Math.random() * 0.4));
+      });
+      document.getElementById("btnReset").addEventListener("click", () => {
+        if (state.mode === "barnes") initGalaxy();
+        else initCloth();
+        singularity = null;
+      });
+
+      const bind = (id, out, key, suffix, cb) => {
+        const el = document.getElementById(id), o = document.getElementById(out);
+        el.addEventListener("input", () => {
+          state[key] = parseFloat(el.value);
+          o.textContent = (key === "count" || key === "tearDist" ? state[key].toFixed(0) : state[key].toFixed(2)) + suffix;
+          if (cb) cb();
+        });
+      };
+      bind("rngTheta", "valTheta", "theta", "");
+      bind("rngForce", "valForce", "force", "x");
+      bind("rngTear", "valTear", "tearDist", "px");
+      bind("rngCount", "valCount", "count", "", initGalaxy);
+
+      let frames = 0, lastFps = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        frames++;
+        if (now - lastFps > 500) {
+          hudFps.textContent = Math.round((frames * 1000) / (now - lastFps));
+          frames = 0; lastFps = now;
+        }
+
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#0a0e14";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const text = cs.getPropertyValue("--text").trim() || "#f2e9dc";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const t0 = performance.now();
+
+        if (state.mode === "barnes") {
+          const half = Math.max(W, H) * 0.75;
+          const root = new QuadNode(W * 0.5, H * 0.5, half);
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            if (Math.abs(b.x - root.cx) < half && Math.abs(b.y - root.cy) < half) {
+              root.insert(b, 0);
+            }
+          }
+
+          let nodeCount = 0;
+          if (state.showTree) {
+            ctx.strokeStyle = "rgba(242, 179, 61, 0.14)";
+            ctx.lineWidth = 1;
+            const drawNode = (n) => {
+              if (!n || n.mass === 0) return;
+              nodeCount++;
+              ctx.strokeRect(n.cx - n.half, n.cy - n.half, n.half * 2, n.half * 2);
+              if (n.nw) { drawNode(n.nw); drawNode(n.ne); drawNode(n.sw); drawNode(n.se); }
+            };
+            drawNode(root);
+          }
+
+          const G = 0.42 * state.force;
+          const thetaSq = state.theta * state.theta;
+          const calcForce = (b, n, acc) => {
+            if (!n || n.mass === 0) return;
+            const dx = n.comX - b.x;
+            const dy = n.comY - b.y;
+            const d2 = dx * dx + dy * dy + 18.0;
+            const s = n.half * 2;
+            if (!n.nw || (s * s) / d2 < thetaSq) {
+              if (n.body === b) return;
+              const f = (G * n.mass) / (d2 * Math.sqrt(d2));
+              acc.x += dx * f;
+              acc.y += dy * f;
+            } else {
+              calcForce(b, n.nw, acc);
+              calcForce(b, n.ne, acc);
+              calcForce(b, n.sw, acc);
+              calcForce(b, n.se, acc);
+            }
+          };
+
+          // Update 5s singularity orb
+          let explode = false;
+          if (singularity) {
+            singularity.age += 0.016;
+            singularity.x += singularity.vx;
+            singularity.y += singularity.vy;
+            if (singularity.x < 40 || singularity.x > W - 40) singularity.vx *= -1;
+            if (singularity.y < 40 || singularity.y > H - 40) singularity.vy *= -1;
+            if (singularity.age >= singularity.maxAge) explode = true;
+          }
+
+          const acc = { x: 0, y: 0 };
+          for (let i = 0; i < bodies.length; i++) {
+            const b = bodies[i];
+            acc.x = 0; acc.y = 0;
+            calcForce(b, root, acc);
+            if (singularity && !b.core) {
+              const dx = singularity.x - b.x;
+              const dy = singularity.y - b.y;
+              const d = Math.hypot(dx, dy) + 12;
+              if (explode) {
+                const blast = 420 / d;
+                b.vx -= (dx / d) * blast;
+                b.vy -= (dy / d) * blast;
+              } else {
+                const pull = (singularity.age * 16) / (d * d * 0.02 + 20);
+                acc.x += (dx / d) * pull;
+                acc.y += (dy / d) * pull;
+              }
+            }
+            if (!b.core) {
+              b.vx += acc.x;
+              b.vy += acc.y;
+              b.x += b.vx;
+              b.y += b.vy;
+            }
+            ctx.fillStyle = b.core ? accent : (i % 5 === 0 ? accent2 : text);
+            const sz = b.core ? 4 : 1.5;
+            ctx.fillRect(b.x, b.y, sz, sz);
+          }
+
+          if (singularity) {
+            const r = 10 + (singularity.age / singularity.maxAge) * 44;
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(singularity.x, singularity.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = text;
+            ctx.font = "11px monospace";
+            ctx.fillText("IMPLODE IN " + Math.max(0, singularity.maxAge - singularity.age).toFixed(1) + "s", singularity.x + r + 6, singularity.y);
+            if (explode) singularity = null;
+          }
+          hudNodes.textContent = bodies.length + " bodies / " + (state.showTree ? nodeCount : "hidden") + " nodes";
+        } else {
+          // Verlet Cloth
+          const wind = Math.sin(now * 0.002) * 0.14 * state.force;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (p.pinned) continue;
+            const vx = (p.x - p.ox) * 0.985;
+            const vy = (p.y - p.oy) * 0.985;
+            p.ox = p.x; p.oy = p.y;
+            p.x += vx + wind;
+            p.y += vy + 0.28 * state.force;
+
+            if (state.down) {
+              const d = Math.hypot(p.x - state.mx, p.y - state.my);
+              if (d < 52) {
+                p.x += (state.mx - state.pmx) * 0.75;
+                p.y += (state.my - state.pmy) * 0.75;
+              }
+            }
+          }
+
+          for (let iter = 0; iter < 5; iter++) {
+            for (let i = 0; i < links.length; i++) {
+              const l = links[i];
+              if (!l.alive) continue;
+              const a = pts[l.a], b = pts[l.b];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const d = Math.hypot(dx, dy) || 0.001;
+              if (iter === 0 && d > state.tearDist) { l.alive = false; continue; }
+              const diff = (l.len - d) / d * 0.5;
+              if (!a.pinned) { a.x -= dx * diff; a.y -= dy * diff; }
+              if (!b.pinned) { b.x += dx * diff; b.y += dy * diff; }
+            }
+          }
+
+          let aliveCount = 0;
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i < links.length; i++) {
+            const l = links[i];
+            if (!l.alive) continue;
+            aliveCount++;
+            ctx.moveTo(pts[l.a].x, pts[l.a].y);
+            ctx.lineTo(pts[l.b].x, pts[l.b].y);
+          }
+          ctx.stroke();
+          hudNodes.textContent = pts.length + " pts / " + aliveCount + " links";
+        }
+
+        hudMs.textContent = (performance.now() - t0).toFixed(2) + "ms";
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

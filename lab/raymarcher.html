@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDF Raymarcher + WebAudio — AmarNL Lab</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #glCanvas:active { cursor: grabbing; }
+    .lab-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.78);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .lab-hud strong { color: var(--accent); }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .ctrl-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl-box label span { color: var(--accent); }
+    .ctrl-box input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LAB 01 // WEBGL2 FRAGMENT SHADER + PROCEDURAL WEBAUDIO</div>
+      <h1>Real-Time SDF Raymarcher &amp; Audio Synth</h1>
+      <p>Every pixel is raymarched on the GPU using Signed Distance Fields (SDF), analytical tetrahedron normals, 5-step ambient occlusion, soft penumbra shadows, and Fresnel reflections — paired with a zero-asset WebAudio FM/harmonic synthesizer and live FFT spectrum modulation.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <button class="btn btn-primary" type="button" data-scene="0">[01: mandelbulb 4D]</button>
+        <button class="btn" type="button" data-scene="1">[02: menger lattice]</button>
+        <button class="btn" type="button" data-scene="2">[03: liquid CSG]</button>
+        <button class="btn" type="button" data-scene="3">[04: gyroid surface]</button>
+        <button class="btn" type="button" id="audioToggle">[audio synth: off]</button>
+      </div>
+    </section>
+
+    <div class="lab-stage">
+      <canvas id="glCanvas"></canvas>
+      <div class="lab-hud" id="hud">
+        SHADER: <strong>RAYMARCH_SDF_V2</strong><br>
+        SCENE: <strong id="hudScene">MANDELBULB_4D</strong> | FPS: <strong id="hudFps">60</strong><br>
+        DRAG: <strong>ORBIT</strong> | WHEEL: <strong>ZOOM</strong> | AUDIO FFT: <strong id="hudFft">0.00</strong>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Shader &amp; DSP Parameters</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>morph / power <span id="valMorph">1.00</span></label>
+          <input type="range" id="rngMorph" min="0.2" max="2.5" step="0.01" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>domain fold <span id="valFold">1.00</span></label>
+          <input type="range" id="rngFold" min="0.4" max="2.2" step="0.01" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>shadow softness <span id="valShadow">10.0</span></label>
+          <input type="range" id="rngShadow" min="2" max="24" step="0.5" value="10" />
+        </div>
+        <div class="ctrl-box">
+          <label>render scale <span id="valScale">1.00x</span></label>
+          <input type="range" id="rngScale" min="0.4" max="1.25" step="0.05" value="1.0" />
+        </div>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+
+    (function () {
+      const canvas = document.getElementById("glCanvas");
+      const gl = canvas.getContext("webgl2", { antialias: false, powerPreference: "high-performance" });
+      const hudScene = document.getElementById("hudScene");
+      const hudFps = document.getElementById("hudFps");
+      const hudFft = document.getElementById("hudFft");
+      const audioBtn = document.getElementById("audioToggle");
+
+      if (!gl) {
+        document.getElementById("hud").innerHTML = "<strong>ERROR:</strong> WebGL2 not supported in this browser.";
+        return;
+      }
+
+      const vsSrc = `#version 300 es
+        in vec2 aPos;
+        out vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }`;
+
+      const fsSrc = `#version 300 es
+        precision highp float;
+        out vec4 fragColor;
+
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform vec2 uOrbit;
+        uniform float uZoom;
+        uniform int uScene;
+        uniform float uMorph;
+        uniform float uFold;
+        uniform float uShadowK;
+        uniform float uAudio;
+        uniform vec3 uBg;
+        uniform vec3 uAccent;
+        uniform vec3 uAccent2;
+        uniform vec3 uText;
+
+        mat2 rot(float a) {
+          float s = sin(a), c = cos(a);
+          return mat2(c, -s, s, c);
+        }
+
+        float smin(float a, float b, float k) {
+          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+          return mix(b, a, h) - k * h * (1.0 - h);
+        }
+
+        float sdBox(vec3 p, vec3 b) {
+          vec3 q = abs(p) - b;
+          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+        }
+
+        float sdOctahedron(vec3 p, float s) {
+          p = abs(p);
+          return (p.x + p.y + p.z - s) * 0.57735027;
+        }
+
+        float sdTorus(vec3 p, vec2 t) {
+          vec2 q = vec2(length(p.xz) - t.x, p.y);
+          return length(q) - t.y;
+        }
+
+        vec2 mapMandelbulb(vec3 pos) {
+          vec3 z = pos;
+          float dr = 1.0;
+          float r = 0.0;
+          float power = 6.0 + 2.5 * uMorph + uAudio * 1.4;
+          float trap = 1e10;
+          for (int i = 0; i < 8; i++) {
+            r = length(z);
+            if (r > 2.2) break;
+            float theta = acos(clamp(z.z / max(r, 1e-5), -1.0, 1.0));
+            float phi = atan(z.y, z.x);
+            dr = pow(r, power - 1.0) * power * dr + 1.0;
+            float zr = pow(r, power);
+            theta = theta * power + uTime * 0.15 * (uFold - 0.5);
+            phi = phi * power;
+            z = zr * vec3(sin(theta) * cos(phi), sin(phi) * sin(theta), cos(theta));
+            z += pos;
+            trap = min(trap, length(z.xz));
+          }
+          return vec2(0.5 * log(max(r, 1e-5)) * r / dr, clamp(trap, 0.0, 1.0));
+        }
+
+        vec2 mapMenger(vec3 p) {
+          p.xz *= rot(uTime * 0.15);
+          p.xy *= rot(uTime * 0.1);
+          vec3 q = mod(p + 2.0 * uFold, 4.0 * uFold) - 2.0 * uFold;
+          float d = sdBox(q, vec3(1.0));
+          float s = 1.0;
+          float trap = 0.0;
+          for (int m = 0; m < 4; m++) {
+            vec3 a = mod(q * s, 2.0) - 1.0;
+            s *= 3.0;
+            vec3 r = abs(1.0 - 3.0 * abs(a));
+            float da = max(r.x, r.y);
+            float db = max(r.y, r.z);
+            float dc = max(r.z, r.x);
+            float c = (min(da, min(db, dc)) - 1.0) / s;
+            if (c > d) {
+              d = c;
+              trap = float(m) * 0.25;
+            }
+          }
+          return vec2(d, trap + uAudio * 0.4);
+        }
+
+        vec2 mapLiquidCSG(vec3 p) {
+          vec3 p1 = p;
+          p1.xz *= rot(uTime * 0.5);
+          p1.xy *= rot(uTime * 0.35);
+          float tor = sdTorus(p1, vec2(0.95 * uFold, 0.24 + 0.08 * uAudio));
+          float oct = sdOctahedron(p, 0.72 * uMorph + 0.18 * sin(uTime * 1.4));
+          float d = smin(tor, oct, 0.38);
+
+          for (int i = 0; i < 4; i++) {
+            float fi = float(i) * 1.570796;
+            vec3 sp = vec3(
+              cos(uTime * 0.9 + fi) * 1.15,
+              sin(uTime * 1.3 + fi * 2.0) * 0.55,
+              sin(uTime * 0.8 + fi) * 1.15
+            );
+            float sph = length(p - sp) - (0.22 + 0.08 * uAudio);
+            d = smin(d, sph, 0.32);
+          }
+          return vec2(d, clamp(length(p) * 0.45, 0.0, 1.0));
+        }
+
+        vec2 mapGyroid(vec3 p) {
+          p *= uFold * 2.1;
+          float g = dot(sin(p + uTime * 0.3), cos(p.yzx - uTime * 0.2));
+          float shell = abs(g) - (0.14 * uMorph + 0.08 * uAudio);
+          float bound = length(p / (uFold * 2.1)) - 1.55;
+          return vec2(max(shell / (uFold * 2.1), bound), clamp(abs(g), 0.0, 1.0));
+        }
+
+        vec2 mapScene(vec3 p) {
+          if (uScene == 0) return mapMandelbulb(p);
+          if (uScene == 1) return mapMenger(p);
+          if (uScene == 2) return mapLiquidCSG(p);
+          return mapGyroid(p);
+        }
+
+        vec3 calcNormal(vec3 p) {
+          const float h = 0.0012;
+          const vec2 k = vec2(1.0, -1.0);
+          return normalize(
+            k.xyy * mapScene(p + k.xyy * h).x +
+            k.yyx * mapScene(p + k.yyx * h).x +
+            k.yxy * mapScene(p + k.yxy * h).x +
+            k.xxx * mapScene(p + k.xxx * h).x
+          );
+        }
+
+        float softShadow(vec3 ro, vec3 rd, float mint, float maxt, float k) {
+          float res = 1.0;
+          float t = mint;
+          for (int i = 0; i < 24; i++) {
+            float h = mapScene(ro + rd * t).x;
+            if (h < 0.0008) return 0.0;
+            res = min(res, k * h / t);
+            t += clamp(h, 0.02, 0.25);
+            if (t > maxt) break;
+          }
+          return clamp(res, 0.0, 1.0);
+        }
+
+        float calcAO(vec3 pos, vec3 nor) {
+          float occ = 0.0;
+          float sca = 1.0;
+          for (int i = 0; i < 5; i++) {
+            float h = 0.02 + 0.12 * float(i) / 4.0;
+            float d = mapScene(pos + h * nor).x;
+            occ += (h - d) * sca;
+            sca *= 0.85;
+          }
+          return clamp(1.0 - 2.6 * occ, 0.0, 1.0);
+        }
+
+        vec3 aces(vec3 x) {
+          return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+        }
+
+        void main() {
+          vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+
+          vec3 ro = vec3(0.0, 0.0, uZoom);
+          ro.yz *= rot(uOrbit.y);
+          ro.xz *= rot(uOrbit.x);
+
+          vec3 ta = vec3(0.0);
+          vec3 ww = normalize(ta - ro);
+          vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+          vec3 vv = cross(uu, ww);
+          vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.55 * ww);
+
+          float t = 0.0;
+          float trap = 0.0;
+          bool hit = false;
+          for (int i = 0; i < 96; i++) {
+            vec3 p = ro + rd * t;
+            vec2 res = mapScene(p);
+            if (res.x < 0.0012) {
+              hit = true;
+              trap = res.y;
+              break;
+            }
+            if (t > 16.0) break;
+            t += res.x * 0.88;
+          }
+
+          vec3 col = uBg * (0.85 - 0.35 * length(uv));
+
+          if (hit) {
+            vec3 p = ro + rd * t;
+            vec3 n = calcNormal(p);
+            vec3 lDir = normalize(vec3(0.7, 0.85, 0.45));
+            vec3 hDir = normalize(lDir - rd);
+
+            float dif = max(dot(n, lDir), 0.0);
+            float spe = pow(max(dot(n, hDir), 0.0), 32.0);
+            float fre = pow(clamp(1.0 + dot(n, rd), 0.0, 1.0), 3.2);
+            float sh = softShadow(p + n * 0.004, lDir, 0.02, 5.0, uShadowK);
+            float ao = calcAO(p, n);
+
+            vec3 matCol = mix(uAccent2, uAccent, trap);
+            col = matCol * (0.14 + 0.92 * dif * sh) * ao;
+            col += uText * spe * sh * 0.55;
+            col += uAccent * fre * 0.65 * ao;
+
+            float fog = exp(-0.045 * t * t);
+            col = mix(uBg, col, fog);
+          }
+
+          col = aces(col);
+          col = pow(col, vec3(1.0 / 2.2));
+          fragColor = vec4(col, 1.0);
+        }`;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const locPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(locPos);
+      gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+      const u = {
+        res: gl.getUniformLocation(prog, "uRes"),
+        time: gl.getUniformLocation(prog, "uTime"),
+        orbit: gl.getUniformLocation(prog, "uOrbit"),
+        zoom: gl.getUniformLocation(prog, "uZoom"),
+        scene: gl.getUniformLocation(prog, "uScene"),
+        morph: gl.getUniformLocation(prog, "uMorph"),
+        fold: gl.getUniformLocation(prog, "uFold"),
+        shadowK: gl.getUniformLocation(prog, "uShadowK"),
+        audio: gl.getUniformLocation(prog, "uAudio"),
+        bg: gl.getUniformLocation(prog, "uBg"),
+        accent: gl.getUniformLocation(prog, "uAccent"),
+        accent2: gl.getUniformLocation(prog, "uAccent2"),
+        text: gl.getUniformLocation(prog, "uText")
+      };
+
+      const state = {
+        scene: 0,
+        orbitX: 0.45,
+        orbitY: 0.28,
+        zoom: 2.75,
+        morph: 1.0,
+        fold: 1.0,
+        shadowK: 10.0,
+        scale: 1.0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      const sceneNames = ["MANDELBULB_4D", "MENGER_LATTICE", "LIQUID_CSG", "GYROID_MINIMAL"];
+
+      function hexToVec3(hex) {
+        const c = hex.trim();
+        if (c.startsWith("#") && c.length >= 7) {
+          return [
+            parseInt(c.slice(1, 3), 16) / 255,
+            parseInt(c.slice(3, 5), 16) / 255,
+            parseInt(c.slice(5, 7), 16) / 255
+          ];
+        }
+        return [0.95, 0.7, 0.24];
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * state.scale;
+        canvas.width = Math.max(160, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(120, Math.floor(rect.height * dpr));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      canvas.addEventListener("pointerdown", (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.dragging) return;
+        state.orbitX += (e.clientX - state.lastX) * 0.008;
+        state.orbitY = Math.max(-1.4, Math.min(1.4, state.orbitY + (e.clientY - state.lastY) * 0.008));
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+        if (audioOn && oscMod) {
+          oscMod.frequency.setTargetAtTime(110 + Math.abs(state.orbitX) * 35, actx.currentTime, 0.05);
+        }
+      });
+      canvas.addEventListener("pointerup", () => { state.dragging = false; });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(1.4, Math.min(6.0, state.zoom + e.deltaY * 0.002));
+      }, { passive: false });
+
+      document.querySelectorAll("[data-scene]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-scene]").forEach((b) => b.classList.remove("btn-primary"));
+          btn.classList.add("btn-primary");
+          state.scene = parseInt(btn.getAttribute("data-scene"), 10);
+          hudScene.textContent = sceneNames[state.scene];
+        });
+      });
+
+      const bindRange = (id, outId, key, suffix, cb) => {
+        const el = document.getElementById(id);
+        const out = document.getElementById(outId);
+        el.addEventListener("input", () => {
+          state[key] = parseFloat(el.value);
+          out.textContent = state[key].toFixed(key === "shadowK" ? 1 : 2) + suffix;
+          if (cb) cb();
+        });
+      };
+      bindRange("rngMorph", "valMorph", "morph", "");
+      bindRange("rngFold", "valFold", "fold", "");
+      bindRange("rngShadow", "valShadow", "shadowK", "");
+      bindRange("rngScale", "valScale", "scale", "x", resize);
+
+      // Procedural WebAudio FM Synth + FFT Analyser
+      let actx = null, analyser = null, freqData = null, oscCar = null, oscMod = null, masterGain = null, audioOn = false;
+      audioBtn.addEventListener("click", async () => {
+        if (!actx) {
+          actx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = actx.createAnalyser();
+          analyser.fftSize = 128;
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+
+          masterGain = actx.createGain();
+          masterGain.gain.value = 0.0;
+
+          oscCar = actx.createOscillator();
+          oscCar.type = "sawtooth";
+          oscCar.frequency.value = 55;
+
+          oscMod = actx.createOscillator();
+          oscMod.type = "sine";
+          oscMod.frequency.value = 110;
+
+          const modGain = actx.createGain();
+          modGain.gain.value = 38;
+
+          const filter = actx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 420;
+          filter.Q.value = 6.0;
+
+          oscMod.connect(modGain);
+          modGain.connect(oscCar.frequency);
+          oscCar.connect(filter);
+          filter.connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(actx.destination);
+
+          oscCar.start();
+          oscMod.start();
+        }
+        if (actx.state === "suspended") await actx.resume();
+        audioOn = !audioOn;
+        masterGain.gain.setTargetAtTime(audioOn ? 0.12 : 0.0, actx.currentTime, 0.08);
+        audioBtn.textContent = audioOn ? "[audio synth: on]" : "[audio synth: off]";
+        audioBtn.classList.toggle("btn-primary", audioOn);
+      });
+
+      let frames = 0, lastFpsTime = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        frames++;
+        if (now - lastFpsTime > 500) {
+          hudFps.textContent = Math.round((frames * 1000) / (now - lastFpsTime));
+          frames = 0;
+          lastFpsTime = now;
+        }
+
+        let audioEnergy = 0;
+        if (audioOn && analyser) {
+          analyser.getByteFrequencyData(freqData);
+          let sum = 0;
+          for (let i = 0; i < 16; i++) sum += freqData[i];
+          audioEnergy = sum / (16 * 255);
+          oscCar.frequency.setTargetAtTime(52 + state.morph * 22 + Math.sin(now * 0.001) * 6, actx.currentTime, 0.05);
+        }
+        hudFft.textContent = audioEnergy.toFixed(2);
+
+        if (!state.dragging) state.orbitX += 0.0025;
+
+        const cs = getComputedStyle(document.documentElement);
+        const bg = hexToVec3(cs.getPropertyValue("--code-bg"));
+        const acc = hexToVec3(cs.getPropertyValue("--accent"));
+        const acc2 = hexToVec3(cs.getPropertyValue("--accent-2"));
+        const txt = hexToVec3(cs.getPropertyValue("--text"));
+
+        gl.uniform2f(u.res, canvas.width, canvas.height);
+        gl.uniform1f(u.time, now * 0.001);
+        gl.uniform2f(u.orbit, state.orbitX, state.orbitY);
+        gl.uniform1f(u.zoom, state.zoom);
+        gl.uniform1i(u.scene, state.scene);
+        gl.uniform1f(u.morph, state.morph);
+        gl.uniform1f(u.fold, state.fold);
+        gl.uniform1f(u.shadowK, state.shadowK);
+        gl.uniform1f(u.audio, audioEnergy);
+        gl.uniform3fv(u.bg, bg);
+        gl.uniform3fv(u.accent, acc);
+        gl.uniform3fv(u.accent2, acc2);
+        gl.uniform3fv(u.text, txt);
+
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
