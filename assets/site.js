@@ -1,14 +1,10 @@
 (function () {
   const root = document.documentElement;
+  const VALID_THEMES = ["dark", "light", "terminal", "amber", "sand"];
   const saved = localStorage.getItem("amarnl-theme");
   const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-  const initial = saved || (prefersLight ? "light" : "dark");
+  const initial = VALID_THEMES.includes(saved) ? saved : (prefersLight ? "light" : "dark");
   root.setAttribute("data-theme", initial);
-
-  function updateThemeBtn(btn) {
-    const cur = root.getAttribute("data-theme") || "dark";
-    btn.textContent = cur === "dark" ? "Light Mode" : "Dark Mode";
-  }
 
   window.initSiteShell = function (activeKey, basePath) {
     const base = basePath || ".";
@@ -27,17 +23,22 @@
             <a class="nav-link ${activeKey === "security" ? "active" : ""}" href="${base}/security/index.html">Security</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">About</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">Contact</a>
-            <button id="themeToggle" class="theme-btn" type="button"></button>
+            <select id="themeSelect" class="theme-btn" aria-label="Choose theme">
+              <option value="dark">Theme: Nordic Dark</option>
+              <option value="light">Theme: Nordic Light</option>
+              <option value="terminal">Theme: Terminal</option>
+              <option value="amber">Theme: Amber 1999</option>
+              <option value="sand">Theme: Warm Sand</option>
+            </select>
           </nav>
         </div>
       `;
-      const btn = document.getElementById("themeToggle");
-      updateThemeBtn(btn);
-      btn.addEventListener("click", () => {
-        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const sel = document.getElementById("themeSelect");
+      sel.value = root.getAttribute("data-theme") || "dark";
+      sel.addEventListener("change", () => {
+        const next = sel.value;
         root.setAttribute("data-theme", next);
         localStorage.setItem("amarnl-theme", next);
-        updateThemeBtn(btn);
       });
     }
 

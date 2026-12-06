@@ -46,6 +46,78 @@
   --canvas-line: rgba(58, 125, 110, 0.12);
 }
 
+[data-theme="terminal"] {
+  --bg: #070d0a;
+  --bg-grid: rgba(74, 222, 128, 0.06);
+  --surface: rgba(11, 20, 15, 0.90);
+  --surface-2: rgba(18, 32, 24, 0.88);
+  --border: #1e3a2a;
+  --border-strong: #4ade80;
+  --text: #e2f5ea;
+  --muted: #86a895;
+  --accent: #2f9e5b;
+  --accent-2: #4ade80;
+  --accent-text: #6ee7a8;
+  --green-bg: rgba(74, 222, 128, 0.14);
+  --green-border: #4ade80;
+  --green-text: #86efac;
+  --amber-bg: rgba(234, 179, 8, 0.14);
+  --amber-border: #ca8a04;
+  --amber-text: #fde047;
+  --code-bg: #040806;
+  --shadow-hard: 5px 5px 0px rgba(74, 222, 128, 0.18);
+  --canvas-dot: rgba(74, 222, 128, 0.45);
+  --canvas-line: rgba(74, 222, 128, 0.12);
+}
+
+[data-theme="amber"] {
+  --bg: #120e08;
+  --bg-grid: rgba(217, 155, 67, 0.07);
+  --surface: rgba(26, 20, 12, 0.90);
+  --surface-2: rgba(38, 29, 18, 0.88);
+  --border: #473620;
+  --border-strong: #d99b43;
+  --text: #f5ead6;
+  --muted: #b5a082;
+  --accent: #b87b28;
+  --accent-2: #d99b43;
+  --accent-text: #ecc078;
+  --green-bg: rgba(132, 169, 110, 0.16);
+  --green-border: #84a96e;
+  --green-text: #b7d4a5;
+  --amber-bg: rgba(217, 155, 67, 0.16);
+  --amber-border: #d99b43;
+  --amber-text: #f3ca85;
+  --code-bg: #0b0804;
+  --shadow-hard: 5px 5px 0px rgba(217, 155, 67, 0.20);
+  --canvas-dot: rgba(236, 192, 120, 0.45);
+  --canvas-line: rgba(217, 155, 67, 0.13);
+}
+
+[data-theme="sand"] {
+  --bg: #f3efe6;
+  --bg-grid: rgba(120, 100, 74, 0.07);
+  --surface: rgba(252, 250, 245, 0.95);
+  --surface-2: rgba(240, 234, 222, 0.95);
+  --border: #d6cbb8;
+  --border-strong: #6b5b45;
+  --text: #292524;
+  --muted: #665e55;
+  --accent: #5a725a;
+  --accent-2: #8c6239;
+  --accent-text: #465b46;
+  --green-bg: #e6efe6;
+  --green-border: #5a725a;
+  --green-text: #3d523d;
+  --amber-bg: #f6ebd8;
+  --amber-border: #9c7138;
+  --amber-text: #735123;
+  --code-bg: #1c1917;
+  --shadow-hard: 5px 5px 0px rgba(107, 91, 69, 0.18);
+  --canvas-dot: rgba(107, 91, 69, 0.35);
+  --canvas-line: rgba(90, 114, 90, 0.12);
+}
+
 /* Strictly square geometry — zero rounded corners */
 *, *::before, *::after {
   box-sizing: border-box;
