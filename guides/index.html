@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>App Guides — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Documentation &amp; Usage</div>
+        <h1>App Guides &amp; Manuals</h1>
+        <p>Installation, CLI usage, and quick-start guides for all 15 built projects, plus the roadmap for planned tools.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Built &amp; Working Apps (15)</h2>
+      <table>
+        <thead>
+          <tr><th>App</th><th>Platform / Stack</th><th>Summary</th><th>Guide</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Rezmith</strong></td><td>macOS (Swift)</td><td>Windows PE/RES/RC resource editor, compiler &amp; decompiler</td><td><a href="./rezmith.html">Read Guide →</a></td></tr>
+          <tr><td><strong>SideGrip &amp; SideGrip-X</strong></td><td>macOS (Swift) / Win &amp; Linux (C#)</td><td>Evoluent VerticalMouse button remapper</td><td><a href="./sidegrip.html">Read Guide →</a></td></tr>
+          <tr><td><strong>CryptSync-Local</strong></td><td>Win / macOS / Linux (C++)</td><td>Local encrypted mirror folder sync</td><td><a href="./cryptsync-local.html">Read Guide →</a></td></tr>
+          <tr><td><strong>KeeForge-X</strong></td><td>Win / Linux (C#)</td><td>KeePass vault password manager</td><td><a href="./keeforge-x.html">Read Guide →</a></td></tr>
+          <tr><td><strong>LenovoBiosGui</strong></td><td>Windows (C# / PowerShell)</td><td>Inspect &amp; safely edit Lenovo BIOS via <code>root\wmi</code></td><td><a href="./lenovobiosgui.html">Read Guide →</a></td></tr>
+          <tr><td><strong>LidClose-Control</strong></td><td>Windows (Batch)</td><td>Toggle lid-close sleep &amp; idle timeout via <code>powercfg</code></td><td><a href="./lidclose-control.html">Read Guide →</a></td></tr>
+          <tr><td><strong>HashForge</strong></td><td>Cross-platform (Python)</td><td>SHA-256/512 checksums &amp; NAS bit-rot verification</td><td><a href="./hashforge.html">Read Guide →</a></td></tr>
+          <tr><td><strong>EnvGuard</strong></td><td>Cross-platform (Python)</td><td>Pre-push secret, <code>.env</code> &amp; large-file scanner</td><td><a href="./envguard.html">Read Guide →</a></td></tr>
+          <tr><td><strong>WakeDeck</strong></td><td>Cross-platform (Python)</td><td>Wake-on-LAN &amp; parallel TCP host reachability</td><td><a href="./wakedeck.html">Read Guide →</a></td></tr>
+          <tr><td><strong>RetroBench</strong></td><td>Cross-platform (Python)</td><td>1999-style system card &amp; CPU/RAM/disk benchmark</td><td><a href="./retrobench.html">Read Guide →</a></td></tr>
+          <tr><td><strong>hex-dump, magic-check, win-sysinfo, xor-crypt</strong></td><td>Win / macOS / Linux (x86-64 NASM)</td><td>Zero-dependency assembly utilities</td><td><a href="./nasm-tools.html">Read Guide →</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="planned">
+      <h2>Planned Scaffolds (14)</h2>
+      <p>Each repository below has an early scaffold (<code>README.md</code>, <code>ROADMAP.md</code>, <code>LICENSE</code>, starter stub) ready for development:</p>
+      <ul>
+        <li><strong>Security &amp; Privacy (8):</strong> See the <a href="../security/index.html" style="color:var(--accent-text);">Security &amp; Privacy page</a> (<code>FirmScope</code>, <code>UEFI-Diff</code>, <code>NetWatch-Local</code>, <code>PersistScan</code>, <code>PcapLens</code>, <code>VaultDrop</code>, <code>MetaStrip</code>, <code>SealBox</code>).</li>
+        <li><strong>SysAdmin, Mobile &amp; Creative (6):</strong> <a href="https://github.com/AmarNL/MacTool-X">MacTool-X</a>, <a href="https://github.com/AmarNL/ClipVault">ClipVault</a>, <a href="https://github.com/AmarNL/HomePing">HomePing</a>, <a href="https://github.com/AmarNL/DeskPulse">DeskPulse</a>, <a href="https://github.com/AmarNL/PixelForge-Icon">PixelForge-Icon</a>, <a href="https://github.com/AmarNL/TerminalDJ">TerminalDJ</a>.</li>
+      </ul>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

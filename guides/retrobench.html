@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroBench Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python (Stdlib) • Cross-Platform • v0.1.0</div>
+        <h1>RetroBench — Guide</h1>
+        <p>1999-inspired ASCII system info card and quick CPU SHA-256, RAM copy, and sequential disk read/write micro-benchmark.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/RetroBench">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Usage</h2>
+      <pre><code>git clone https://github.com/AmarNL/RetroBench.git
+cd RetroBench
+python src/main.py          # full micro-benchmark
+python src/main.py --quick  # fast run</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

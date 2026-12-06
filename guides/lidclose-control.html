@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LidClose-Control Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Batch • Windows 10/11</div>
+        <h1>LidClose-Control — Guide</h1>
+        <p>Interactive Windows batch utility using <code>powercfg</code> to toggle between keeping a laptop awake with the lid closed and normal sleep mode.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/LidClose-Control">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Menu Options</h2>
+      <ul>
+        <li><strong>[1] Keep laptop ON:</strong> Sets <code>LIDACTION = 0</code> (Do nothing) and <code>STANDBYIDLE = 0</code> (Never) for AC &amp; DC.</li>
+        <li><strong>[2] Normal sleep mode:</strong> Restores <code>LIDACTION = 1</code> (Sleep) and idle timeout (5m AC / 3m DC).</li>
+      </ul>
+      <pre><code>git clone https://github.com/AmarNL/LidClose-Control.git
+cd LidClose-Control
+LidClose_Control.bat</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

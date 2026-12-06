@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &amp; Links — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Connect</div>
+        <h1>Contact &amp; Official Links</h1>
+        <p>Based in The Hague, Netherlands. Reach out via LinkedIn or my personal sites.</p>
+      </section>
+    </div>
+
+    <section class="grid">
+      <div class="card-wrap">
+        <article class="card">
+          <div>
+            <div class="card-top"><h2 class="card-title">Website</h2><span class="badge badge-built">Primary</span></div>
+            <p class="card-desc">Personal site and updates at <code>rassam.nl</code>.</p>
+          </div>
+          <div class="card-meta"><span class="tag">Web</span><span class="card-actions"><a href="https://rassam.nl">Visit →</a></span></div>
+        </article>
+      </div>
+      <div class="card-wrap">
+        <article class="card">
+          <div>
+            <div class="card-top"><h2 class="card-title">Resume &amp; Portfolio</h2><span class="badge badge-built">CV</span></div>
+            <p class="card-desc">Full IT career background and contact form at <code>amar.rassam.nl</code>.</p>
+          </div>
+          <div class="card-meta"><span class="tag">Portfolio</span><span class="card-actions"><a href="https://amar.rassam.nl">Visit →</a></span></div>
+        </article>
+      </div>
+      <div class="card-wrap">
+        <article class="card">
+          <div>
+            <div class="card-top"><h2 class="card-title">GitHub</h2><span class="badge badge-built">Code</span></div>
+            <p class="card-desc">All public open-source repositories under <code>@AmarNL</code>.</p>
+          </div>
+          <div class="card-meta"><span class="tag">Open Source</span><span class="card-actions"><a href="https://github.com/AmarNL">Visit →</a></span></div>
+        </article>
+      </div>
+      <div class="card-wrap">
+        <article class="card">
+          <div>
+            <div class="card-top"><h2 class="card-title">LinkedIn</h2><span class="badge badge-built">Network</span></div>
+            <p class="card-desc">Connect professionally on LinkedIn.</p>
+          </div>
+          <div class="card-meta"><span class="tag">Social</span><span class="card-actions"><a href="https://www.linkedin.com/in/amarrassam">Visit →</a></span></div>
+        </article>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("contact", "..");
+    document.querySelectorAll(".card").forEach((c) => window.attach3DTilt(c, 5));
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HashForge Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python (Stdlib) • Cross-Platform • v0.1.0</div>
+        <h1>HashForge — Guide</h1>
+        <p>Zero-dependency checksum calculator (<code>SHA-256</code>, <code>SHA-512</code>, <code>SHA-1</code>, <code>MD5</code>) and recursive backup manifest bit-rot verifier.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/HashForge">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Commands &amp; Examples</h2>
+      <pre><code>git clone https://github.com/AmarNL/HashForge.git
+cd HashForge
+
+# Hash a single file or directory
+python src/main.py hash ./firmware.bin --algo sha256
+
+# Create an integrity manifest for a backup folder
+python src/main.py manifest /path/to/backups -o manifest.json
+
+# Verify files later for bit-rot or missing files
+python src/main.py verify manifest.json</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

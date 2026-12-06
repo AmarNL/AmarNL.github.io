@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WakeDeck Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python (Stdlib) • Cross-Platform • v0.1.0</div>
+        <h1>WakeDeck — Guide</h1>
+        <p>Zero-dependency Wake-on-LAN magic packet sender and parallel TCP host reachability checker.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/WakeDeck">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Usage &amp; Fleet JSON</h2>
+      <pre><code># Send Wake-on-LAN magic packet
+python src/main.py wake AA:BB:CC:DD:EE:FF --broadcast 192.168.1.255
+
+# Probe a single host/port
+python src/main.py ping 192.168.1.10 --port 22
+
+# Check an entire fleet JSON file in parallel
+python src/main.py status fleet.json</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

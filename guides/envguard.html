@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnvGuard Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python (Stdlib) • Cross-Platform • v0.1.0</div>
+        <h1>EnvGuard — Guide</h1>
+        <p>Pre-push secret &amp; large-file scanner for Git repositories. Catches <code>.env</code> files, private keys, tokens, and &gt;50 MB binaries before pushing.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/EnvGuard">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Usage</h2>
+      <pre><code>git clone https://github.com/AmarNL/EnvGuard.git
+python EnvGuard/src/main.py /path/to/your/repo</code></pre>
+      <p>Exits with code <code>0</code> when clean or <code>1</code> when sensitive files, secret patterns, or oversized binaries are found.</p>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

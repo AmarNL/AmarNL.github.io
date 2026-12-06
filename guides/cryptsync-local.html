@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryptSync-Local Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">C++ • Windows, macOS &amp; Linux • v1.1</div>
+        <h1>CryptSync-Local — Guide</h1>
+        <p>Keeps an encrypted mirror copy of any folder in sync locally across Windows, macOS, and Linux (based on CryptSync by Stefan Küng).</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/CryptSync-Local">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>How It Works</h2>
+      <ul>
+        <li>Pairs a plain source folder with an encrypted destination folder (e.g., on a NAS, USB drive, or synced drive).</li>
+        <li>Encrypts filenames and contents locally before writing to the destination.</li>
+      </ul>
+      <h3>Clone &amp; Build</h3>
+      <pre><code>git clone https://github.com/AmarNL/CryptSync-Local.git
+cd CryptSync-Local</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

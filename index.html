@@ -4,481 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AmarNL — Official Open-Source Hub</title>
-  <style>
-    :root {
-      --bg: #050814;
-      --surface: rgba(15, 23, 42, 0.68);
-      --surface-solid: #0f172a;
-      --surface-hover: rgba(30, 41, 59, 0.78);
-      --border: rgba(148, 163, 184, 0.16);
-      --border-glow: rgba(96, 165, 250, 0.45);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #3b82f6;
-      --accent-2: #8b5cf6;
-      --accent-text: #93c5fd;
-      --green-bg: rgba(16, 185, 129, 0.16);
-      --green-border: rgba(16, 185, 129, 0.35);
-      --green-text: #6ee7b7;
-      --amber-bg: rgba(245, 158, 11, 0.15);
-      --amber-border: rgba(245, 158, 11, 0.35);
-      --amber-text: #fcd34d;
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at 15% 10%, #172554 0%, #050814 45%, #090d1f 100%);
-      color: var(--text);
-      line-height: 1.55;
-      overflow-x: hidden;
-    }
-
-    #bg-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
-
-    .ambient-orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.28;
-      pointer-events: none;
-      z-index: 0;
-      animation: floatOrb 18s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 420px; height: 420px; background: #2563eb; top: -120px; left: -100px; }
-    .orb-2 { width: 380px; height: 380px; background: #7c3aed; bottom: -100px; right: -80px; animation-delay: -6s; }
-
-    @keyframes floatOrb {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(40px, 30px, 0) scale(1.1); }
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 36px 20px 72px;
-    }
-
-    /* 3D Hero */
-    .hero-wrap {
-      perspective: 1200px;
-      margin-bottom: 24px;
-    }
-
-    .hero {
-      position: relative;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 27, 75, 0.78) 55%, rgba(15, 23, 42, 0.88) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 22px;
-      padding: 38px 34px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transform-style: preserve-3d;
-      transition: transform 0.18s ease-out, border-color 0.2s;
-      overflow: hidden;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.14), transparent 45%);
-      pointer-events: none;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      background: rgba(59, 130, 246, 0.16);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #93c5fd;
-      margin-bottom: 14px;
-      transform: translateZ(20px);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 10px #34d399;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: clamp(1.9rem, 3.5vw, 2.65rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #ffffff 0%, #bfdbfe 60%, #c4b5fd 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      transform: translateZ(28px);
-    }
-
-    .hero p {
-      margin: 10px 0 22px;
-      color: #cbd5e1;
-      max-width: 740px;
-      font-size: 1.02rem;
-      transform: translateZ(18px);
-    }
-
-    .hero-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      transform: translateZ(24px);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(15, 23, 42, 0.72);
-      color: #f8fafc;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #4f46e5);
-      border-color: rgba(96, 165, 250, 0.6);
-      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      border-color: #60a5fa;
-      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.25);
-    }
-
-    /* KPI Strip */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .kpi {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .kpi-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-    }
-
-    .kpi-val {
-      font-size: 1.7rem;
-      font-weight: 800;
-      margin-top: 2px;
-      letter-spacing: -0.02em;
-    }
-
-    .kpi-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* Controls */
-    .controls {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin-bottom: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .search {
-      flex: 1 1 280px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(5, 8, 20, 0.65);
-      color: var(--text);
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.16s, box-shadow 0.16s;
-    }
-
-    .search:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
-    }
-
-    .count-label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .pill {
-      padding: 6px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.6);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pill:hover { border-color: var(--border-glow); }
-
-    .pill.active {
-      background: linear-gradient(135deg, #2563eb, #6366f1);
-      border-color: transparent;
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-    }
-
-    .stack-select {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    /* 3D Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 16px;
-    }
-
-    .card-wrap {
-      perspective: 900px;
-    }
-
-    .card {
-      position: relative;
-      height: 100%;
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, border-color 0.2s, box-shadow 0.2s, background 0.2s;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.16), transparent 50%);
-      opacity: 0;
-      transition: opacity 0.2s;
-      pointer-events: none;
-    }
-
-    .card:hover {
-      border-color: var(--border-glow);
-      background: var(--surface-hover);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 24px rgba(59, 130, 246, 0.15);
-    }
-
-    .card:hover::before { opacity: 1; }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      transform: translateZ(14px);
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .card-title a {
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .card-title a:hover { color: var(--accent-text); }
-
-    .badge {
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge-built {
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      color: var(--green-text);
-    }
-
-    .badge-planned {
-      background: var(--amber-bg);
-      border: 1px solid var(--amber-border);
-      color: var(--amber-text);
-    }
-
-    .card-desc {
-      margin: 10px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      transform: translateZ(10px);
-    }
-
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding-top: 10px;
-      border-top: 1px solid rgba(148, 163, 184, 0.1);
-      transform: translateZ(12px);
-    }
-
-    .tag {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
-      border-radius: 7px;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-
-    .repo-link {
-      color: var(--accent-text);
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .repo-link:hover { text-decoration: underline; }
-
-    .empty {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 44px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-    }
-
-    footer {
-      margin-top: 38px;
-      text-align: center;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .ambient-orb { animation: none; }
-      .hero, .card, .btn { transition: none; transform: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="./assets/site.css" />
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
-  <div class="ambient-orb orb-1"></div>
-  <div class="ambient-orb orb-2"></div>
+  <header id="siteHeader"></header>
 
-  <div class="container">
+  <main class="container">
     <div class="hero-wrap">
       <section class="hero" id="hero">
-        <div class="eyebrow"><span class="dot"></span> Open Source • Local-First • Since 1999</div>
+        <div class="eyebrow">Open Source • Local-First • Since 1999</div>
         <h1>Amar Rassam (AmarNL)</h1>
-        <p>From Windows NT 3.5, Novell NetWare &amp; 10BASE2 coax networks to cross-platform apps in Swift, C#, C++, Python &amp; x86-64 NASM — practical tools built for Windows, macOS, Linux, Android &amp; iOS.</p>
-        <div class="hero-links">
-          <a class="btn btn-primary" href="https://github.com/AmarNL">GitHub Profile</a>
+        <p>From 10BASE2 coax networks, Novell NetWare &amp; Windows NT 3.5 to cross-platform open-source apps in Swift, C#, C++, Python &amp; x86-64 NASM — practical tools for Windows, macOS, Linux, Android &amp; iOS.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="./guides/index.html">Browse App Guides</a>
+          <a class="btn" href="https://github.com/AmarNL">GitHub Profile</a>
           <a class="btn" href="https://rassam.nl">rassam.nl</a>
-          <a class="btn" href="https://amar.rassam.nl">Resume &amp; Portfolio</a>
-          <a class="btn" href="https://www.linkedin.com/in/amarrassam">LinkedIn</a>
+          <a class="btn" href="https://amar.rassam.nl">Resume</a>
         </div>
       </section>
     </div>
 
-    <section class="stats-row" aria-label="Portfolio Overview">
+    <section class="stats-row" aria-label="Overview">
       <div class="kpi">
         <div class="kpi-label">Public Projects</div>
         <div class="kpi-val">29</div>
@@ -486,24 +33,24 @@
       </div>
       <div class="kpi">
         <div class="kpi-label">Built &amp; Working</div>
-        <div class="kpi-val" style="color:#6ee7b7;">15</div>
-        <div class="kpi-sub">Native apps, GUIs, CLIs &amp; ASM</div>
+        <div class="kpi-val" style="color:var(--green-text);">15</div>
+        <div class="kpi-sub">With full guides &amp; examples</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">Planned Scaffolds</div>
-        <div class="kpi-val" style="color:#fcd34d;">14</div>
+        <div class="kpi-val" style="color:var(--amber-text);">14</div>
         <div class="kpi-sub">Security, privacy &amp; homelab</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">IT Experience</div>
-        <div class="kpi-val" style="color:#93c5fd;">1999 → Now</div>
-        <div class="kpi-sub">25+ years building &amp; fixing</div>
+        <div class="kpi-val" style="color:var(--accent-text);">25+ Yrs</div>
+        <div class="kpi-sub">Foundations → Present</div>
       </div>
     </section>
 
     <section class="controls" aria-label="Search and Filters">
       <div class="controls-top">
-        <input id="search" class="search" type="search" placeholder="Search projects by name, language, or description..." aria-label="Search projects" />
+        <input id="search" class="search" type="search" placeholder="Search projects by name, stack, or description..." aria-label="Search projects" />
         <div id="countLabel" class="count-label">Showing 29 of 29 projects</div>
       </div>
       <div class="filter-row">
@@ -526,46 +73,46 @@
 
     <section class="grid" id="grid"></section>
 
-    <footer>
-      Built with zero dependencies • <a href="https://github.com/AmarNL/AmarNL.github.io" style="color:var(--accent-text);text-decoration:none;">Source on GitHub</a>
-    </footer>
-  </div>
+    <footer id="siteFooter"></footer>
+  </main>
 
+  <script src="./assets/site.js"></script>
   <script>
-    const PROJECTS = [
-      { name: "Rezmith", status: "built", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
-      { name: "SideGrip", status: "built", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
-      { name: "SideGrip-X", status: "built", lang: "C#", stack: "C# • Win/Linux", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
-      { name: "CryptSync-Local", status: "built", lang: "C++", stack: "C++ • Win/Mac/Linux", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
-      { name: "KeeForge-X", status: "built", lang: "C#", stack: "C# • Win/Linux", desc: "Simple KeePass vault password manager (v0.4.1)." },
-      { name: "LenovoBiosGui", status: "built", lang: "C#", stack: "C# / PowerShell • Win", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
-      { name: "LidClose-Control", status: "built", lang: "Shell", stack: "Batch • Windows", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
-      { name: "HashForge", status: "built", lang: "Python", stack: "Python • Cross-platform", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
-      { name: "EnvGuard", status: "built", lang: "Python", stack: "Python • Cross-platform", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
-      { name: "WakeDeck", status: "built", lang: "Python", stack: "Python • Cross-platform", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
-      { name: "RetroBench", status: "built", lang: "Python", stack: "Python • Cross-platform", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
-      { name: "hex-dump", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", desc: "Tiny dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
-      { name: "magic-check", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", desc: "Tiny dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
-      { name: "win-sysinfo", status: "built", lang: "NASM", stack: "x86-64 NASM • Windows", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
-      { name: "xor-crypt", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", desc: "Tiny dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." },
+    initSiteShell("home", ".");
 
-      { name: "FirmScope", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
-      { name: "UEFI-Diff", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
-      { name: "NetWatch-Local", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
-      { name: "PersistScan", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Cross-platform startup & persistence auditor with YARA support." },
-      { name: "PcapLens", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
-      { name: "VaultDrop", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
-      { name: "MetaStrip", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
-      { name: "SealBox", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." },
-      { name: "MacTool-X", status: "planned", lang: "Shell", stack: "Shell • macOS", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." },
-      { name: "ClipVault", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Local-first encrypted clipboard history & snippet manager." },
-      { name: "HomePing", status: "planned", lang: "Python", stack: "Mobile • Android/iOS", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
-      { name: "DeskPulse", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
-      { name: "PixelForge-Icon", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
-      { name: "TerminalDJ", status: "planned", lang: "Python", stack: "Python • Cross-platform", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
+    const PROJECTS = [
+      { name: "Rezmith", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/rezmith.html", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
+      { name: "SideGrip", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/sidegrip.html", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
+      { name: "SideGrip-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/sidegrip.html", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
+      { name: "CryptSync-Local", status: "built", lang: "C++", stack: "C++ • Win/Mac/Linux", guide: "./guides/cryptsync-local.html", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
+      { name: "KeeForge-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/keeforge-x.html", desc: "Simple KeePass vault password manager (v0.4.1)." },
+      { name: "LenovoBiosGui", status: "built", lang: "C#", stack: "C# / PowerShell • Win", guide: "./guides/lenovobiosgui.html", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
+      { name: "LidClose-Control", status: "built", lang: "Shell", stack: "Batch • Windows", guide: "./guides/lidclose-control.html", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
+      { name: "HashForge", status: "built", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/hashforge.html", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
+      { name: "EnvGuard", status: "built", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/envguard.html", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
+      { name: "WakeDeck", status: "built", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/wakedeck.html", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
+      { name: "RetroBench", status: "built", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/retrobench.html", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
+      { name: "hex-dump", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", guide: "./guides/nasm-tools.html", desc: "Tiny dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
+      { name: "magic-check", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", guide: "./guides/nasm-tools.html", desc: "Tiny dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
+      { name: "win-sysinfo", status: "built", lang: "NASM", stack: "x86-64 NASM • Windows", guide: "./guides/nasm-tools.html", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
+      { name: "xor-crypt", status: "built", lang: "NASM", stack: "x86-64 NASM • Win/Mac/Linux", guide: "./guides/nasm-tools.html", desc: "Tiny dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." },
+
+      { name: "FirmScope", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
+      { name: "UEFI-Diff", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
+      { name: "NetWatch-Local", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
+      { name: "PersistScan", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Cross-platform startup & persistence auditor with YARA support." },
+      { name: "PcapLens", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
+      { name: "VaultDrop", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
+      { name: "MetaStrip", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
+      { name: "SealBox", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./security/index.html", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." },
+      { name: "MacTool-X", status: "planned", lang: "Shell", stack: "Shell • macOS", guide: "./guides/index.html#planned", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." },
+      { name: "ClipVault", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/index.html#planned", desc: "Local-first encrypted clipboard history & snippet manager." },
+      { name: "HomePing", status: "planned", lang: "Python", stack: "Mobile • Android/iOS", guide: "./guides/index.html#planned", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
+      { name: "DeskPulse", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/index.html#planned", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
+      { name: "PixelForge-Icon", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/index.html#planned", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
+      { name: "TerminalDJ", status: "planned", lang: "Python", stack: "Python • Cross-platform", guide: "./guides/index.html#planned", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
     ];
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let statusFilter = "all";
     let stackFilter = "all";
     let query = "";
@@ -575,26 +122,6 @@
     const pills = document.getElementById("pills");
     const stackSelect = document.getElementById("stackFilter");
     const countLabel = document.getElementById("countLabel");
-    const hero = document.getElementById("hero");
-
-    function attach3DTilt(el, maxTilt = 7) {
-      if (reduceMotion) return;
-      el.addEventListener("mousemove", (e) => {
-        const rect = el.getBoundingClientRect();
-        const px = (e.clientX - rect.left) / rect.width;
-        const py = (e.clientY - rect.top) / rect.height;
-        const rx = (0.5 - py) * maxTilt * 2;
-        const ry = (px - 0.5) * maxTilt * 2;
-        el.style.setProperty("--mx", `${px * 100}%`);
-        el.style.setProperty("--my", `${py * 100}%`);
-        el.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-      });
-      el.addEventListener("mouseleave", () => {
-        el.style.transform = "rotateX(0deg) rotateY(0deg) translateY(0)";
-      });
-    }
-
-    attach3DTilt(hero, 3.5);
 
     function render() {
       const q = query.trim().toLowerCase();
@@ -606,18 +133,12 @@
       });
 
       countLabel.textContent = `Showing ${items.length} of ${PROJECTS.length} projects`;
-
-      if (items.length === 0) {
-        grid.innerHTML = `<div class="empty">No matching projects found. Try clearing your search or stack filter.</div>`;
-        return;
-      }
-
       grid.innerHTML = items.map((p) => `
         <div class="card-wrap">
           <article class="card">
             <div>
               <div class="card-top">
-                <h2 class="card-title"><a href="https://github.com/AmarNL/${p.name}">${p.name}</a></h2>
+                <h2 class="card-title"><a href="${p.guide}">${p.name}</a></h2>
                 <span class="badge ${p.status === "built" ? "badge-built" : "badge-planned"}">
                   ${p.status === "built" ? "Built" : "Planned"}
                 </span>
@@ -626,13 +147,16 @@
             </div>
             <div class="card-meta">
               <span class="tag">${p.stack}</span>
-              <a class="repo-link" href="https://github.com/AmarNL/${p.name}">Open Repo →</a>
+              <span class="card-actions">
+                <a href="${p.guide}">Guide</a>
+                <a href="https://github.com/AmarNL/${p.name}">Repo →</a>
+              </span>
             </div>
           </article>
         </div>
       `).join("");
 
-      grid.querySelectorAll(".card").forEach((card) => attach3DTilt(card, 6));
+      grid.querySelectorAll(".card").forEach((c) => window.attach3DTilt(c, 5));
     }
 
     pills.addEventListener("click", (e) => {
@@ -643,88 +167,9 @@
       render();
     });
 
-    stackSelect.addEventListener("change", (e) => {
-      stackFilter = e.target.value;
-      render();
-    });
-
-    search.addEventListener("input", (e) => {
-      query = e.target.value;
-      render();
-    });
-
+    stackSelect.addEventListener("change", (e) => { stackFilter = e.target.value; render(); });
+    search.addEventListener("input", (e) => { query = e.target.value; render(); });
     render();
-
-    // 3D Perspective Constellation Canvas
-    if (!reduceMotion) {
-      const canvas = document.getElementById("bg-canvas");
-      const ctx = canvas.getContext("2d");
-      let w = 0, h = 0;
-      let mouseX = 0, mouseY = 0;
-      const COUNT = 75;
-      const DEPTH = 900;
-
-      const nodes = Array.from({ length: COUNT }, () => ({
-        x: (Math.random() - 0.5) * 1600,
-        y: (Math.random() - 0.5) * 1000,
-        z: Math.random() * DEPTH + 100,
-        vz: 0.45 + Math.random() * 0.65
-      }));
-
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      }
-      window.addEventListener("resize", resize);
-      window.addEventListener("mousemove", (e) => {
-        mouseX = (e.clientX / Math.max(w, 1) - 0.5) * 90;
-        mouseY = (e.clientY / Math.max(h, 1) - 0.5) * 90;
-      });
-      resize();
-
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        const projected = [];
-
-        for (const n of nodes) {
-          n.z -= n.vz;
-          if (n.z <= 40) {
-            n.z = DEPTH;
-            n.x = (Math.random() - 0.5) * 1600;
-            n.y = (Math.random() - 0.5) * 1000;
-          }
-          const scale = 420 / n.z;
-          const sx = w / 2 + (n.x - mouseX * (1 - n.z / DEPTH)) * scale;
-          const sy = h / 2 + (n.y - mouseY * (1 - n.z / DEPTH)) * scale;
-          const alpha = Math.min(0.85, (1 - n.z / DEPTH) * 0.95);
-          projected.push({ sx, sy, scale, alpha });
-
-          ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(1, scale * 1.9), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(147, 197, 253, ${alpha.toFixed(2)})`;
-          ctx.fill();
-        }
-
-        for (let i = 0; i < projected.length; i++) {
-          for (let j = i + 1; j < projected.length; j++) {
-            const a = projected[i], b = projected[j];
-            const dx = a.sx - b.sx, dy = a.sy - b.sy;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 120) {
-              const lineAlpha = (1 - dist / 120) * 0.16;
-              ctx.beginPath();
-              ctx.moveTo(a.sx, a.sy);
-              ctx.lineTo(b.sx, b.sy);
-              ctx.strokeStyle = `rgba(99, 102, 241, ${lineAlpha.toFixed(3)})`;
-              ctx.lineWidth = 1;
-              ctx.stroke();
-            }
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-      requestAnimationFrame(tick);
-    }
   </script>
 </body>
 </html>

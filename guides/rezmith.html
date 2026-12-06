@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rezmith Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Swift • macOS • v1.0.0</div>
+        <h1>Rezmith — Guide</h1>
+        <p>Forge Windows resources on your Mac: native macOS resource editor, compiler, and decompiler for <code>.exe</code>/<code>.dll</code>, <code>.res</code>, and <code>.rc</code> files.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/Rezmith">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>What It Does</h2>
+      <ul>
+        <li>Inspects, edits, compiles, and decompiles Windows PE resource trees inside <code>.exe</code> and <code>.dll</code> binaries natively on macOS.</li>
+        <li>Supports <code>.res</code> binary resource files and <code>.rc</code> resource scripts without needing Windows or Wine.</li>
+      </ul>
+      <h3>Getting Started</h3>
+      <pre><code>git clone https://github.com/AmarNL/Rezmith.git
+cd Rezmith
+open Rezmith.xcodeproj   # or build with swift / Xcode on macOS</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

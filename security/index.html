@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security &amp; Privacy Roadmap — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Defensive Security • Firmware • Privacy</div>
+        <h1>Security &amp; Privacy Tools</h1>
+        <p>Authorized defensive security, firmware/BIOS auditing, and local-first privacy tools — built for engineers, sysadmins, and researchers working on their own hardware and networks.</p>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Already Built (Security &amp; Integrity)</h2>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Purpose</th><th>Links</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>HashForge</strong></td>
+            <td>SHA-256/512 file hashing &amp; recursive NAS backup bit-rot verification</td>
+            <td><a href="../guides/hashforge.html">Guide</a> • <a href="https://github.com/AmarNL/HashForge">Repo</a></td>
+          </tr>
+          <tr>
+            <td><strong>EnvGuard</strong></td>
+            <td>Pre-push secret, <code>.env</code>, private key &amp; oversized-binary scanner</td>
+            <td><a href="../guides/envguard.html">Guide</a> • <a href="https://github.com/AmarNL/EnvGuard">Repo</a></td>
+          </tr>
+          <tr>
+            <td><strong>CryptSync-Local</strong></td>
+            <td>Local encrypted folder mirror sync across Windows, macOS &amp; Linux</td>
+            <td><a href="../guides/cryptsync-local.html">Guide</a> • <a href="https://github.com/AmarNL/CryptSync-Local">Repo</a></td>
+          </tr>
+          <tr>
+            <td><strong>KeeForge-X</strong></td>
+            <td>KeePass vault password manager for Windows &amp; Linux</td>
+            <td><a href="../guides/keeforge-x.html">Guide</a> • <a href="https://github.com/AmarNL/KeeForge-X">Repo</a></td>
+          </tr>
+          <tr>
+            <td><strong>magic-check / xor-crypt</strong></td>
+            <td>Dependency-free x86-64 NASM binary header detector &amp; XOR file utility</td>
+            <td><a href="../guides/nasm-tools.html">Guide</a> • <a href="https://github.com/AmarNL/magic-check">Repo</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Planned Security &amp; Privacy Scaffolds</h2>
+      <table>
+        <thead>
+          <tr><th>Project</th><th>Planned Scope</th><th>Repo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>FirmScope</strong></td><td>Firmware triage dashboard (extraction, secret scan &amp; ELF hardening report)</td><td><a href="https://github.com/AmarNL/FirmScope">GitHub →</a></td></tr>
+          <tr><td><strong>UEFI-Diff</strong></td><td>Diff BIOS/UEFI images for changed DXE drivers, NVRAM &amp; security flags</td><td><a href="https://github.com/AmarNL/UEFI-Diff">GitHub →</a></td></tr>
+          <tr><td><strong>NetWatch-Local</strong></td><td>Homelab LAN drift watcher for new MACs &amp; unexpected open ports</td><td><a href="https://github.com/AmarNL/NetWatch-Local">GitHub →</a></td></tr>
+          <tr><td><strong>PersistScan</strong></td><td>Cross-platform startup &amp; persistence auditor with YARA support</td><td><a href="https://github.com/AmarNL/PersistScan">GitHub →</a></td></tr>
+          <tr><td><strong>PcapLens</strong></td><td>Focused IoT/network <code>.pcapng</code> triage (HTTP, DNS, MQTT/UPnP, TLS)</td><td><a href="https://github.com/AmarNL/PcapLens">GitHub →</a></td></tr>
+          <tr><td><strong>VaultDrop</strong></td><td>Zero-cloud encrypted LAN file sharing with one-time PIN/QR links</td><td><a href="https://github.com/AmarNL/VaultDrop">GitHub →</a></td></tr>
+          <tr><td><strong>MetaStrip</strong></td><td>EXIF, PDF &amp; Office metadata privacy scrubber before sharing</td><td><a href="https://github.com/AmarNL/MetaStrip">GitHub →</a></td></tr>
+          <tr><td><strong>SealBox</strong></td><td>Encrypted archive &amp; folder sealer for USB drives and offline backups</td><td><a href="https://github.com/AmarNL/SealBox">GitHub →</a></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("security", "..");</script>
+</body>
+</html>

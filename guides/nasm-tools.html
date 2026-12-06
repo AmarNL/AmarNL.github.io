@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>x86-64 NASM Suite Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">x86-64 NASM Assembly • Linux, Windows &amp; macOS</div>
+        <h1>x86-64 NASM Tools — Guide</h1>
+        <p>Four tiny, dependency-free x86-64 NASM assembly utilities built directly on OS syscalls / Win32 / libSystem.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/hex-dump">hex-dump</a>
+          <a class="btn btn-primary" href="https://github.com/AmarNL/magic-check">magic-check</a>
+          <a class="btn btn-primary" href="https://github.com/AmarNL/win-sysinfo">win-sysinfo</a>
+          <a class="btn btn-primary" href="https://github.com/AmarNL/xor-crypt">xor-crypt</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Tools Overview</h2>
+      <table>
+        <thead>
+          <tr><th>Repo</th><th>Command</th><th>Targets</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>hex-dump</strong></td><td><code>hexdump &lt;file&gt;</code> (16-byte hex + ASCII)</td><td>Linux, Windows, macOS</td></tr>
+          <tr><td><strong>magic-check</strong></td><td><code>magiccheck &lt;file&gt;</code> (ELF, PE, Mach-O, ZIP, SquashFS)</td><td>Linux, Windows, macOS</td></tr>
+          <tr><td><strong>win-sysinfo</strong></td><td><code>sysinfo.exe</code> (~2.5 KB Win32 host name popup)</td><td>Windows x64</td></tr>
+          <tr><td><strong>xor-crypt</strong></td><td><code>xorcrypt &lt;in&gt; &lt;out&gt; &lt;key&gt;</code></td><td>Linux, Windows, macOS</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Building from Source</h3>
+      <pre><code># Linux (nasm -f elf64 + ld)
+cd linux &amp;&amp; ./build.sh
+
+# Windows x64 (nasm -f win64 + MSVC link.exe)
+cd windows &amp;&amp; build.bat
+
+# macOS Intel x86-64 (nasm -f macho64 + clang)
+cd macos &amp;&amp; ./build.sh</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

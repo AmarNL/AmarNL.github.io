@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LenovoBiosGui Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">C# WinForms &amp; PowerShell • Windows</div>
+        <h1>LenovoBiosGui — Guide</h1>
+        <p>Inspect, search, and safely edit Lenovo BIOS/UEFI settings from Windows using Lenovo's <code>root\wmi</code> provider.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/LenovoBiosGui">Open GitHub Repo</a>
+          <a class="btn" href="./index.html">← All Guides</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Safety &amp; Usage</h2>
+      <ul>
+        <li>Queries <code>Lenovo_BiosSetting</code> and <code>Lenovo_GetBiosSelections</code> in <code>root\wmi</code>.</li>
+        <li>Automatically marks password settings and single-option settings as <strong>read-only</strong>.</li>
+        <li>Requires Administrator privileges (UAC manifest included).</li>
+      </ul>
+      <pre><code>git clone https://github.com/AmarNL/LenovoBiosGui.git
+cd LenovoBiosGui
+.\Launch-BiosSettings.cmd   # or run L1BiosSettings.exe</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>
