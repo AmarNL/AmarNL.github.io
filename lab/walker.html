@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procedural IK Walking Feet — AmarNL Lab</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #walkCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .lab-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.82);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .lab-hud strong { color: var(--accent); }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .ctrl-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl-box label span { color: var(--accent); }
+    .ctrl-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LAB 06 // ANALYTICAL INVERSE KINEMATICS + GAIT STATE MACHINE</div>
+      <h1>Procedural IK Walking Feet &amp; Terrain Adaptation</h1>
+      <p>Real-time <strong>2-Bone Law-of-Cosines Inverse Kinematics</strong> solver with terrain heightfield raycasting, cycloid swing-foot trajectories, heel-to-toe ankle alignment, center-of-mass spring suspension, and footstep impact particles.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <button class="btn btn-primary" type="button" data-rig="biped">[01: bipedal feet]</button>
+        <button class="btn" type="button" data-rig="quad">[02: quadruped mech]</button>
+        <button class="btn" type="button" data-rig="hex">[03: hexapod spider]</button>
+        <button class="btn" type="button" data-terrain="hills">[terrain: hills]</button>
+        <button class="btn" type="button" data-terrain="stairs">[terrain: stairs]</button>
+        <button class="btn" type="button" id="btnDir">[direction: right -&gt;]</button>
+      </div>
+    </section>
+
+    <div class="lab-stage">
+      <canvas id="walkCanvas"></canvas>
+      <div class="lab-hud">
+        RIG: <strong id="hudRig">BIPED_IK_2BONE</strong> | FPS: <strong id="hudFps">60</strong><br>
+        GAIT PHASE: <strong id="hudPhase">0.00</strong> | CONTACTS: <strong id="hudContact">2/2</strong><br>
+        CLICK &amp; DRAG ON GROUND TO SCULPT OBSTACLES FOR THE FEET
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Kinematics &amp; Gait Parameters</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>walk speed <span id="valSpeed">2.60</span></label>
+          <input type="range" id="rngSpeed" min="0" max="6" step="0.1" value="2.6" />
+        </div>
+        <div class="ctrl-box">
+          <label>stride length <span id="valStride">86px</span></label>
+          <input type="range" id="rngStride" min="35" max="150" step="2" value="86" />
+        </div>
+        <div class="ctrl-box">
+          <label>step lift height <span id="valLift">48px</span></label>
+          <input type="range" id="rngLift" min="15" max="100" step="2" value="48" />
+        </div>
+        <div class="ctrl-box">
+          <label>hip height <span id="valHip">125px</span></label>
+          <input type="range" id="rngHip" min="75" max="175" step="2" value="125" />
+        </div>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+
+    (function () {
+      const canvas = document.getElementById("walkCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudRig = document.getElementById("hudRig");
+      const hudFps = document.getElementById("hudFps");
+      const hudPhase = document.getElementById("hudPhase");
+      const hudContact = document.getElementById("hudContact");
+      const btnDir = document.getElementById("btnDir");
+
+      let W = 800, H = 520;
+      const TERRAIN_SAMPLES = 240;
+      const customOffset = new Float32Array(TERRAIN_SAMPLES);
+
+      const state = {
+        rig: "biped",
+        terrain: "hills",
+        dir: 1,
+        speed: 2.6,
+        stride: 86,
+        lift: 48,
+        hipHeight: 125,
+        worldX: 0,
+        bodyX: 400,
+        bodyY: 260,
+        down: false
+      };
+
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = canvas.width = Math.max(320, Math.floor(r.width));
+        H = canvas.height = Math.max(240, Math.floor(r.height));
+        state.bodyX = W * 0.5;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function terrainY(wx) {
+        const base = H * 0.78;
+        let h = 0;
+        if (state.terrain === "hills") {
+          h = Math.sin(wx * 0.008) * 34 + Math.sin(wx * 0.021) * 14;
+        } else if (state.terrain === "stairs") {
+          const step = Math.floor(wx / 95);
+          h = ((step % 4 + 4) % 4) * -22 + 25;
+        }
+        const idx = ((Math.floor((wx % 1600 + 1600) % 1600 / 1600 * TERRAIN_SAMPLES)) + TERRAIN_SAMPLES) % TERRAIN_SAMPLES;
+        return base + h - customOffset[idx];
+      }
+
+      // 2-Bone Analytical Inverse Kinematics (Law of Cosines)
+      function solveIK(hx, hy, tx, ty, L1, L2, bendDir) {
+        let dx = tx - hx;
+        let dy = ty - hy;
+        let d = Math.hypot(dx, dy);
+        const maxReach = (L1 + L2) * 0.992;
+        const minReach = Math.abs(L1 - L2) + 4;
+        if (d > maxReach) {
+          dx = (dx / d) * maxReach;
+          dy = (dy / d) * maxReach;
+          d = maxReach;
+        } else if (d < minReach) {
+          dx = (dx / (d || 1)) * minReach;
+          dy = (dy / (d || 1)) * minReach;
+          d = minReach;
+        }
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = Math.max(-1, Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+        const angleA = Math.acos(cosA);
+        const hipAngle = baseAngle + bendDir * angleA;
+        const kx = hx + Math.cos(hipAngle) * L1;
+        const ky = hy + Math.sin(hipAngle) * L1;
+        return { kx, ky, fx: hx + dx, fy: hy + dy };
+      }
+
+      let legs = [];
+      let dust = [];
+
+      function buildRig() {
+        legs = [];
+        if (state.rig === "biped") {
+          legs.push({ hipOff: -6, phase: 0, L1: 82, L2: 82, bend: -1, fx: state.worldX, fy: terrainY(state.worldX), stepping: false, sx: 0, sy: 0, gx: 0, gy: 0, t: 0 });
+          legs.push({ hipOff: 6, phase: 0.5, L1: 82, L2: 82, bend: -1, fx: state.worldX + 20, fy: terrainY(state.worldX + 20), stepping: false, sx: 0, sy: 0, gx: 0, gy: 0, t: 0 });
+        } else if (state.rig === "quad") {
+          const offs = [-58, -50, 50, 58];
+          const phases = [0, 0.5, 0.5, 0];
+          const bends = [1, 1, -1, -1];
+          for (let i = 0; i < 4; i++) {
+            const wx = state.worldX + offs[i];
+            legs.push({ hipOff: offs[i], phase: phases[i], L1: 72, L2: 74, bend: bends[i], fx: wx, fy: terrainY(wx), stepping: false, sx: 0, sy: 0, gx: 0, gy: 0, t: 0 });
+          }
+        } else {
+          const offs = [-74, -68, -6, 6, 68, 74];
+          const phases = [0, 0.5, 0.5, 0, 0, 0.5];
+          const bends = [1, 1, -1, -1, -1, -1];
+          for (let i = 0; i < 6; i++) {
+            const wx = state.worldX + offs[i];
+            legs.push({ hipOff: offs[i], phase: phases[i], L1: 70, L2: 76, bend: bends[i], fx: wx, fy: terrainY(wx), stepping: false, sx: 0, sy: 0, gx: 0, gy: 0, t: 0 });
+          }
+        }
+      }
+      buildRig();
+
+      function spawnDust(x, y) {
+        for (let i = 0; i < 7; i++) {
+          dust.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: -Math.random() * 2.2 - 0.3,
+            life: 1.0
+          });
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        state.down = true;
+        sculpt(e);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (state.down) sculpt(e);
+      });
+      window.addEventListener("pointerup", () => { state.down = false; });
+
+      function sculpt(e) {
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        const wx = state.worldX + (mx - state.bodyX);
+        const idx = ((Math.floor((wx % 1600 + 1600) % 1600 / 1600 * TERRAIN_SAMPLES)) + TERRAIN_SAMPLES) % TERRAIN_SAMPLES;
+        const targetH = Math.max(-40, Math.min(120, H * 0.78 - my));
+        for (let d = -3; d <= 3; d++) {
+          const j = (idx + d + TERRAIN_SAMPLES) % TERRAIN_SAMPLES;
+          const w = 1 - Math.abs(d) / 4;
+          customOffset[j] = customOffset[j] * (1 - w * 0.5) + targetH * w * 0.5;
+        }
+      }
+
+      document.querySelectorAll("[data-rig]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-rig]").forEach((x) => x.classList.remove("btn-primary"));
+          b.classList.add("btn-primary");
+          state.rig = b.getAttribute("data-rig");
+          hudRig.textContent = state.rig.toUpperCase() + "_IK_2BONE";
+          buildRig();
+        });
+      });
+      document.querySelectorAll("[data-terrain]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-terrain]").forEach((x) => x.classList.remove("btn-primary"));
+          b.classList.add("btn-primary");
+          state.terrain = b.getAttribute("data-terrain");
+          customOffset.fill(0);
+        });
+      });
+      btnDir.addEventListener("click", () => {
+        state.dir *= -1;
+        btnDir.textContent = state.dir > 0 ? "[direction: right ->]" : "[direction: <- left]";
+      });
+
+      const bind = (id, out, key, suf) => {
+        const el = document.getElementById(id), o = document.getElementById(out);
+        el.addEventListener("input", () => {
+          state[key] = parseFloat(el.value);
+          o.textContent = (key === "speed" ? state[key].toFixed(2) : state[key].toFixed(0)) + suf;
+        });
+      };
+      bind("rngSpeed", "valSpeed", "speed", "");
+      bind("rngStride", "valStride", "stride", "px");
+      bind("rngLift", "valLift", "lift", "px");
+      bind("rngHip", "valHip", "hipHeight", "px");
+
+      let frames = 0, lastFps = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        frames++;
+        if (now - lastFps > 500) {
+          hudFps.textContent = Math.round((frames * 1000) / (now - lastFps));
+          frames = 0; lastFps = now;
+        }
+
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#0a0e14";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const text = cs.getPropertyValue("--text").trim() || "#f2e9dc";
+        const muted = cs.getPropertyValue("--muted").trim() || "#8b9bb0";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Advance worldX
+        state.worldX += state.speed * state.dir;
+
+        // Average ground under body for smooth CoM height
+        const groundCenter = terrainY(state.worldX);
+        const targetBodyY = groundCenter - state.hipHeight + Math.sin(now * 0.008 * state.speed) * 4;
+        state.bodyY += (targetBodyY - state.bodyY) * 0.14;
+
+        // Draw terrain
+        ctx.strokeStyle = accent2;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let sx = 0; sx <= W; sx += 6) {
+          const wx = state.worldX + (sx - state.bodyX);
+          const ty = terrainY(wx);
+          if (sx === 0) ctx.moveTo(sx, ty);
+          else ctx.lineTo(sx, ty);
+        }
+        ctx.stroke();
+
+        // Subtle grid ticks on ground
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+        const startTick = Math.floor((state.worldX - state.bodyX) / 80) * 80;
+        for (let wx = startTick; wx < state.worldX + W; wx += 80) {
+          const sx = state.bodyX + (wx - state.worldX);
+          const ty = terrainY(wx);
+          ctx.beginPath();
+          ctx.moveTo(sx, ty);
+          ctx.lineTo(sx, H);
+          ctx.stroke();
+        }
+
+        // Update & Solve IK for every leg
+        let contacts = 0;
+        const anyOtherStepping = (idx) => legs.some((l, i) => i !== idx && l.stepping && Math.abs(l.phase - legs[idx].phase) > 0.25);
+
+        for (let i = 0; i < legs.length; i++) {
+          const leg = legs[i];
+          const hipWx = state.worldX + leg.hipOff;
+          const idealWx = hipWx + state.dir * (state.stride * 0.35);
+
+          if (!leg.stepping) {
+            contacts++;
+            const dist = Math.abs(leg.fx - idealWx);
+            if (dist > state.stride * 0.62 && (!anyOtherStepping(i) || state.rig !== "biped")) {
+              leg.stepping = true;
+              leg.t = 0;
+              leg.sx = leg.fx;
+              leg.sy = leg.fy;
+              leg.gx = hipWx + state.dir * (state.stride * 0.55);
+              leg.gy = terrainY(leg.gx);
+            }
+          }
+
+          if (leg.stepping) {
+            const stepSpeed = Math.max(0.05, state.speed * 0.032);
+            leg.t += stepSpeed;
+            if (leg.t >= 1) {
+              leg.t = 1;
+              leg.stepping = false;
+              leg.fx = leg.gx;
+              leg.fy = leg.gy;
+              spawnDust(state.bodyX + (leg.fx - state.worldX), leg.fy);
+            } else {
+              const ease = leg.t < 0.5 ? 2 * leg.t * leg.t : 1 - Math.pow(-2 * leg.t + 2, 2) / 2;
+              leg.fx = leg.sx + (leg.gx - leg.sx) * ease;
+              const groundLerp = leg.sy + (leg.gy - leg.sy) * ease;
+              leg.fy = groundLerp - Math.sin(leg.t * Math.PI) * state.lift;
+            }
+          }
+
+          const hx = state.bodyX + leg.hipOff;
+          const hy = state.bodyY;
+          const tx = state.bodyX + (leg.fx - state.worldX);
+          const ty = leg.fy;
+
+          const ik = solveIK(hx, hy, tx, ty, leg.L1, leg.L2, leg.bend * state.dir);
+
+          // Draw thigh & shin
+          ctx.strokeStyle = i % 2 === 0 ? text : muted;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(hx, hy);
+          ctx.lineTo(ik.kx, ik.ky);
+          ctx.lineTo(ik.fx, ik.fy);
+          ctx.stroke();
+
+          // Knee joint
+          ctx.fillStyle = accent;
+          ctx.fillRect(ik.kx - 4, ik.ky - 4, 8, 8);
+
+          // Articulated Foot (heel-to-toe aligned with terrain slope + swing pitch)
+          const slope = (terrainY(leg.fx + 8) - terrainY(leg.fx - 8)) / 16;
+          const swingPitch = leg.stepping ? Math.sin(leg.t * Math.PI * 2) * 0.35 * state.dir : Math.atan(slope);
+          ctx.save();
+          ctx.translate(ik.fx, ik.fy);
+          ctx.rotate(swingPitch);
+          ctx.fillStyle = leg.stepping ? accent2 : accent;
+          ctx.fillRect(-10 * state.dir, -3, 28 * state.dir, 6);
+          ctx.fillStyle = text;
+          ctx.fillRect(-3, -3, 6, 6);
+          ctx.restore();
+        }
+
+        // Draw Pelvis / Chassis
+        ctx.fillStyle = accent;
+        const chassisW = state.rig === "biped" ? 30 : (state.rig === "quad" ? 132 : 164);
+        ctx.fillRect(state.bodyX - chassisW * 0.5, state.bodyY - 12, chassisW, 20);
+        if (state.rig === "biped") {
+          // Upper torso + head sensor
+          ctx.strokeStyle = text;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(state.bodyX, state.bodyY - 12);
+          ctx.lineTo(state.bodyX + state.dir * 6, state.bodyY - 56);
+          ctx.stroke();
+          ctx.fillStyle = text;
+          ctx.fillRect(state.bodyX + state.dir * 6 - 7, state.bodyY - 70, 14, 14);
+        }
+
+        // Footstep dust particles
+        for (let i = dust.length - 1; i >= 0; i--) {
+          const p = dust[i];
+          p.x += p.vx; p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.035;
+          ctx.fillStyle = accent;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillRect(p.x, p.y, 3, 3);
+          ctx.globalAlpha = 1.0;
+          if (p.life <= 0) dust.splice(i, 1);
+        }
+
+        hudPhase.textContent = ((state.worldX * 0.01) % 1 + 1).toFixed(2);
+        hudContact.textContent = contacts + "/" + legs.length;
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

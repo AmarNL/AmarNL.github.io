@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Stars &amp; Black Hole Lensing — AmarNL Lab</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #starCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .lab-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.8);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .lab-hud strong { color: var(--accent); }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .ctrl-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl-box label span { color: var(--accent); }
+    .ctrl-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LAB 05 // RELATIVISTIC OPTICS &amp; BLACKBODY STARFIELD</div>
+      <h1>3D Starfield, Constellations &amp; Black Hole Lensing</h1>
+      <p>3,500+ 3D stars colored by Harvard spectral class (O/B blue-white to M red dwarfs) with real-time <strong>Schwarzschild Einstein-ring gravitational lensing</strong>, dynamic constellation triangulation, and click-triggered supernovae.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <button class="btn btn-primary" type="button" data-smode="lensing">[01: black hole lensing]</button>
+        <button class="btn" type="button" data-smode="warp">[02: hyperdrive warp]</button>
+        <button class="btn" type="button" data-smode="constellation">[03: constellation mesh]</button>
+        <button class="btn" type="button" id="btnNova">[trigger supernova]</button>
+      </div>
+    </section>
+
+    <div class="lab-stage">
+      <canvas id="starCanvas"></canvas>
+      <div class="lab-hud">
+        MODE: <strong id="hudMode">BLACK_HOLE_LENSING</strong> | FPS: <strong id="hudFps">60</strong><br>
+        STARS: <strong id="hudStars">3200</strong> | EINSTEIN RADIUS: <strong id="hudRs">68px</strong><br>
+        MOVE CURSOR TO STEER SINGULARITY / CLICK FOR SUPERNOVA
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Astrophysics Parameters</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>warp velocity <span id="valWarp">1.8</span></label>
+          <input type="range" id="rngWarp" min="0.1" max="14" step="0.1" value="1.8" />
+        </div>
+        <div class="ctrl-box">
+          <label>schwarzschild mass (r_s) <span id="valMass">68px</span></label>
+          <input type="range" id="rngMass" min="0" max="150" step="2" value="68" />
+        </div>
+        <div class="ctrl-box">
+          <label>star count <span id="valCount">3200</span></label>
+          <input type="range" id="rngCount" min="800" max="5000" step="200" value="3200" />
+        </div>
+        <div class="ctrl-box">
+          <label>constellation link dist <span id="valLink">78px</span></label>
+          <input type="range" id="rngLink" min="30" max="140" step="2" value="78" />
+        </div>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+
+    (function () {
+      const canvas = document.getElementById("starCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudMode = document.getElementById("hudMode");
+      const hudFps = document.getElementById("hudFps");
+      const hudStars = document.getElementById("hudStars");
+      const hudRs = document.getElementById("hudRs");
+
+      let W = 800, H = 520;
+      const spectral = [
+        "#9bb8ff", // O/B blue
+        "#cad8ff", // A white-blue
+        "#f8f7ff", // F white
+        "#fff4ea", // G yellow-white
+        "#ffd2a1", // K orange
+        "#ffcc6f"  // M red-amber
+      ];
+
+      const state = {
+        mode: "lensing",
+        warp: 1.8,
+        mass: 68,
+        count: 3200,
+        linkDist: 78,
+        bhX: 0.5,
+        bhY: 0.5
+      };
+
+      let stars = [];
+      let novas = [];
+
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = canvas.width = Math.max(320, Math.floor(r.width));
+        H = canvas.height = Math.max(240, Math.floor(r.height));
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function initStars() {
+        stars = [];
+        for (let i = 0; i < state.count; i++) {
+          stars.push({
+            x: (Math.random() - 0.5) * 2400,
+            y: (Math.random() - 0.5) * 1800,
+            z: Math.random() * 1400 + 20,
+            pz: 1400,
+            color: spectral[Math.floor(Math.pow(Math.random(), 0.8) * spectral.length)],
+            mag: 0.6 + Math.random() * 1.8
+          });
+        }
+        hudStars.textContent = state.count;
+      }
+      initStars();
+
+      function triggerNova(x, y) {
+        const shards = [];
+        for (let i = 0; i < 64; i++) {
+          const a = (i / 64) * Math.PI * 2 + Math.random() * 0.1;
+          const sp = 1.5 + Math.random() * 5.5;
+          shards.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 1.0,
+            col: spectral[i % spectral.length]
+          });
+        }
+        novas.push({ x, y, r: 4, life: 1.0, shards });
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        const r = canvas.getBoundingClientRect();
+        state.bhX = (e.clientX - r.left) / r.width;
+        state.bhY = (e.clientY - r.top) / r.height;
+      });
+      canvas.addEventListener("click", (e) => {
+        const r = canvas.getBoundingClientRect();
+        triggerNova(e.clientX - r.left, e.clientY - r.top);
+      });
+
+      document.querySelectorAll("[data-smode]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-smode]").forEach((x) => x.classList.remove("btn-primary"));
+          b.classList.add("btn-primary");
+          state.mode = b.getAttribute("data-smode");
+          hudMode.textContent = state.mode === "lensing" ? "BLACK_HOLE_LENSING" : (state.mode === "warp" ? "HYPERDRIVE_WARP" : "CONSTELLATION_MESH");
+        });
+      });
+      document.getElementById("btnNova").addEventListener("click", () => {
+        triggerNova(W * (0.25 + Math.random() * 0.5), H * (0.25 + Math.random() * 0.5));
+      });
+
+      const bind = (id, out, key, suf, cb) => {
+        const el = document.getElementById(id), o = document.getElementById(out);
+        el.addEventListener("input", () => {
+          state[key] = parseFloat(el.value);
+          o.textContent = (key === "warp" ? state[key].toFixed(1) : state[key].toFixed(0)) + suf;
+          if (key === "mass") hudRs.textContent = state.mass + "px";
+          if (cb) cb();
+        });
+      };
+      bind("rngWarp", "valWarp", "warp", "");
+      bind("rngMass", "valMass", "mass", "px");
+      bind("rngCount", "valCount", "count", "", initStars);
+      bind("rngLink", "valLink", "linkDist", "px");
+
+      let frames = 0, lastFps = performance.now();
+      function frame(now) {
+        requestAnimationFrame(frame);
+        frames++;
+        if (now - lastFps > 500) {
+          hudFps.textContent = Math.round((frames * 1000) / (now - lastFps));
+          frames = 0; lastFps = now;
+        }
+
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#080b10";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+
+        ctx.fillStyle = state.mode === "warp" ? "rgba(8, 10, 16, 0.32)" : bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const cx = W * 0.5, cy = H * 0.5;
+        const bhPx = state.bhX * W, bhPy = state.bhY * H;
+        const rs = state.mass;
+        const brightPts = [];
+
+        const speed = state.mode === "warp" ? state.warp * 4.5 : state.warp;
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.pz = s.z;
+          s.z -= speed;
+          if (s.z <= 8) {
+            s.x = (Math.random() - 0.5) * 2400;
+            s.y = (Math.random() - 0.5) * 1800;
+            s.z = 1400;
+            s.pz = 1400;
+          }
+
+          const k = 420 / s.z;
+          let sx = cx + s.x * k;
+          let sy = cy + s.y * k;
+
+          // Schwarzschild gravitational deflection: theta ~ 4GM/(c^2 * b)
+          if (state.mode === "lensing" && rs > 2) {
+            const dx = sx - bhPx;
+            const dy = sy - bhPy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < rs * 0.55) continue; // swallowed inside event horizon
+            if (dist < rs * 4.2) {
+              const deflect = (rs * rs) / Math.max(dist, rs * 0.56);
+              sx += (dx / dist) * deflect;
+              sy += (dy / dist) * deflect;
+            }
+          }
+
+          if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+
+          const size = Math.max(0.8, (1 - s.z / 1400) * 2.4 * s.mag);
+          ctx.fillStyle = s.color;
+
+          if (state.mode === "warp") {
+            const pk = 420 / s.pz;
+            const px = cx + s.x * pk;
+            const py = cy + s.y * pk;
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = size * 0.7;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.stroke();
+          } else {
+            ctx.fillRect(sx, sy, size, size);
+          }
+
+          if (state.mode === "constellation" && s.z < 520 && brightPts.length < 140) {
+            brightPts.push({ x: sx, y: sy });
+          }
+        }
+
+        // Constellation triangulation
+        if (state.mode === "constellation") {
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 0.65;
+          ctx.globalAlpha = 0.38;
+          ctx.beginPath();
+          const maxD = state.linkDist;
+          for (let i = 0; i < brightPts.length; i++) {
+            for (let j = i + 1; j < brightPts.length; j++) {
+              const d = Math.hypot(brightPts[i].x - brightPts[j].x, brightPts[i].y - brightPts[j].y);
+              if (d < maxD) {
+                ctx.moveTo(brightPts[i].x, brightPts[i].y);
+                ctx.lineTo(brightPts[j].x, brightPts[j].y);
+              }
+            }
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Black Hole Event Horizon + Accretion Halo
+        if (state.mode === "lensing" && rs > 2) {
+          const grad = ctx.createRadialGradient(bhPx, bhPy, rs * 0.5, bhPx, bhPy, rs * 1.45);
+          grad.addColorStop(0, "rgba(0,0,0,1)");
+          grad.addColorStop(0.38, "rgba(0,0,0,1)");
+          grad.addColorStop(0.46, accent);
+          grad.addColorStop(0.62, "rgba(255, 160, 60, 0.25)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(bhPx, bhPy, rs * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#000";
+          ctx.beginPath();
+          ctx.arc(bhPx, bhPy, rs * 0.54, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Supernovae
+        for (let i = novas.length - 1; i >= 0; i--) {
+          const n = novas[i];
+          n.r += 5.5;
+          n.life -= 0.018;
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = Math.max(0, n.life);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.stroke();
+          for (let j = 0; j < n.shards.length; j++) {
+            const p = n.shards[j];
+            p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.985; p.vy *= 0.985;
+            ctx.fillStyle = p.col;
+            ctx.fillRect(p.x, p.y, 2, 2);
+          }
+          ctx.globalAlpha = 1.0;
+          if (n.life <= 0) novas.splice(i, 1);
+        }
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
