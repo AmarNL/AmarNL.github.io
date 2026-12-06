@@ -209,6 +209,12 @@ body.bg-only .svg-toy {
   transition: opacity 0.25s ease;
 }
 
+body.fx-off #bg-canvas,
+body.fx-off .svg-toy,
+body.fx-off .bg-hud {
+  display: none !important;
+}
+
 .container {
   transition: opacity 0.25s ease;
 }

@@ -1,12 +1,21 @@
 (function () {
   const root = document.documentElement;
   const VALID_THEMES = ["mytheme", "dark", "light", "terminal", "amber", "sand"];
-  const saved = localStorage.getItem("amarnl-theme");
-  const initial = VALID_THEMES.includes(saved) ? saved : "mytheme";
-  root.setAttribute("data-theme", initial);
+  const savedTheme = localStorage.getItem("amarnl-theme");
+  root.setAttribute("data-theme", VALID_THEMES.includes(savedTheme) ? savedTheme : "mytheme");
+
+  const VALID_FX = ["extreme", "subtle", "off"];
+  const savedFx = localStorage.getItem("amarnl-fx");
+  let fxMode = VALID_FX.includes(savedFx) ? savedFx : "extreme";
+
+  function applyFxClass() {
+    document.body.classList.toggle("fx-off", fxMode === "off");
+  }
 
   window.initSiteShell = function (activeKey, basePath) {
     const base = basePath || ".";
+    applyFxClass();
+
     const header = document.getElementById("siteHeader");
     if (header) {
       header.className = "topbar";
@@ -22,6 +31,11 @@
             <a class="nav-link ${activeKey === "security" ? "active" : ""}" href="${base}/security/index.html">security</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
+            <select id="fxSelect" class="theme-btn" aria-label="3D Effects">
+              <option value="extreme">fx: extreme</option>
+              <option value="subtle">fx: subtle</option>
+              <option value="off">fx: off</option>
+            </select>
             <button id="bgOnlyBtn" class="theme-btn" type="button" title="Hide content to view 3D background">bg: only</button>
             <select id="themeSelect" class="theme-btn" aria-label="Choose theme">
               <option value="mytheme">theme: MyTheme</option>
@@ -34,12 +48,20 @@
           </nav>
         </div>
       `;
+
       const sel = document.getElementById("themeSelect");
       sel.value = root.getAttribute("data-theme") || "mytheme";
       sel.addEventListener("change", () => {
-        const next = sel.value;
-        root.setAttribute("data-theme", next);
-        localStorage.setItem("amarnl-theme", next);
+        root.setAttribute("data-theme", sel.value);
+        localStorage.setItem("amarnl-theme", sel.value);
+      });
+
+      const fxSel = document.getElementById("fxSelect");
+      fxSel.value = fxMode;
+      fxSel.addEventListener("change", () => {
+        fxMode = fxSel.value;
+        localStorage.setItem("amarnl-fx", fxMode);
+        applyFxClass();
       });
 
       const bgBtn = document.getElementById("bgOnlyBtn");
@@ -64,7 +86,6 @@
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Draggable Animated SVG Objects
     function makeDraggable(el) {
       let dragging = false, ox = 0, oy = 0;
       el.addEventListener("pointerdown", (e) => {
@@ -124,7 +145,6 @@
       makeDraggable(toy2);
     }
 
-    // 4D Hypercube (Tesseract) + 3D Perspective Wave Grid Background
     const canvas = document.getElementById("bg-canvas");
     if (canvas && !reduceMotion) {
       const ctx = canvas.getContext("2d");
@@ -138,25 +158,18 @@
       }
       window.addEventListener("resize", resize);
       window.addEventListener("mousemove", (e) => {
-        targetCamX = (e.clientX / Math.max(w, 1) - 0.5) * 1.4;
-        targetCamY = (e.clientY / Math.max(h, 1) - 0.5) * 1.0;
+        targetCamX = (e.clientX / Math.max(w, 1) - 0.5) * 2.2;
+        targetCamY = (e.clientY / Math.max(h, 1) - 0.5) * 1.5;
       });
       window.addEventListener("scroll", () => {
-        scrollOffset = window.scrollY * 0.0025;
+        scrollOffset = window.scrollY * 0.003;
       });
       resize();
 
-      // 16 vertices of a 4D hypercube (-1/+1 in x,y,z,w)
       const verts4D = [];
       for (let i = 0; i < 16; i++) {
-        verts4D.push([
-          (i & 1) ? 1 : -1,
-          (i & 2) ? 1 : -1,
-          (i & 4) ? 1 : -1,
-          (i & 8) ? 1 : -1
-        ]);
+        verts4D.push([(i & 1) ? 1 : -1, (i & 2) ? 1 : -1, (i & 4) ? 1 : -1, (i & 8) ? 1 : -1]);
       }
-      // 32 edges (vertices differing by 1 bit)
       const edges4D = [];
       for (let i = 0; i < 16; i++) {
         for (let b = 0; b < 4; b++) {
@@ -175,77 +188,80 @@
       document.body.appendChild(hud);
 
       document.addEventListener("click", (e) => {
+        if (fxMode === "off") return;
         if (e.target.closest("a, button, input, select, .card, .group-block, .side-box, .panel, .topbar, .svg-toy")) return;
-        const nx = (e.clientX / Math.max(w, 1) - 0.5) * 14;
-        const nz = 3.5 + (1 - e.clientY / Math.max(h, 1)) * 6;
-        ripples.push({
-          sx: e.clientX,
-          sy: e.clientY,
-          gx: nx,
-          gz: nz,
-          born: t,
-          r: 4
-        });
-        spinBoost = Math.min(spinBoost + 0.06, 0.14);
-        hud.textContent = `PULSE @ ${e.clientX},${e.clientY} // 4D SPIN BOOST`;
+        const nx = (e.clientX / Math.max(w, 1) - 0.5) * 16;
+        const nz = 3.2 + (1 - e.clientY / Math.max(h, 1)) * 6;
+        ripples.push({ sx: e.clientX, sy: e.clientY, gx: nx, gz: nz, born: t });
+        spinBoost = Math.min(spinBoost + 0.12, 0.28);
+        hud.textContent = `SHOCKWAVE @ ${e.clientX},${e.clientY} // 4D OVERDRIVE`;
       });
 
-      function frame() {
-        t += 0.011 + spinBoost;
-        spinBoost *= 0.96;
-        camX += (targetCamX - camX) * 0.05;
-        camY += (targetCamY - camY) * 0.05;
+      function projectTesseract(aXW, aYW, aXZ, scaleMult, zBase, strokeCol, alpha, lineW) {
+        const pts = verts4D.map(([vx, vy, vz, vw]) => {
+          const x1 = vx * Math.cos(aXW) - vw * Math.sin(aXW);
+          const w1 = vx * Math.sin(aXW) + vw * Math.cos(aXW);
+          const y1 = vy * Math.cos(aYW) - w1 * Math.sin(aYW);
+          const w2 = vy * Math.sin(aYW) + w1 * Math.cos(aYW);
+          const x2 = x1 * Math.cos(aXZ) - vz * Math.sin(aXZ);
+          const z1 = x1 * Math.sin(aXZ) + vz * Math.cos(aXZ);
 
-        const cs = getComputedStyle(root);
-        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
-        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
-        const border = cs.getPropertyValue("--border").trim() || "#4a3959";
+          const wDist = 2.6 - w2;
+          const x3 = x2 / wDist;
+          const y3 = y1 / wDist;
+          const z3 = z1 / wDist + zBase;
+          const scale = Math.min(w, h) * scaleMult;
+          return [
+            w * 0.5 + (x3 - camX * 0.4) * (scale / z3),
+            h * 0.46 + (y3 - camY * 0.4) * (scale / z3)
+          ];
+        });
 
-        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.strokeStyle = strokeCol;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = lineW;
+        for (const [i, j] of edges4D) {
+          ctx.beginPath();
+          ctx.moveTo(pts[i][0], pts[i][1]);
+          ctx.lineTo(pts[j][0], pts[j][1]);
+          ctx.stroke();
+        }
+        ctx.fillStyle = strokeCol;
+        ctx.globalAlpha = Math.min(1, alpha + 0.25);
+        for (const [sx, sy] of pts) ctx.fillRect(sx - 2, sy - 2, 4, 4);
+        ctx.restore();
+      }
 
-        // 1. 3D Morphing Perspective Wave Floor + Click Ripples
-        const cols = 18, rows = 14;
+      function drawWavePlane(ySign, amp, cols, rows, strokeCol, alpha) {
         const projGrid = [];
         for (let r = 0; r < rows; r++) {
           const rowPts = [];
-          const z = 1.6 + r * 0.65;
+          const z = 1.4 + r * 0.58;
           for (let c = 0; c < cols; c++) {
-            const gx = (c - cols / 2 + 0.5) * 1.15;
-            let wave = Math.sin(gx * 0.7 + t * 1.4) * Math.cos(z * 0.8 - t + scrollOffset) * 0.35;
+            const gx = (c - cols / 2 + 0.5) * 1.18;
+            let wave = Math.sin(gx * 0.8 + t * 1.8) * Math.cos(z * 0.9 - t * 1.3 + scrollOffset) * amp;
             for (const rp of ripples) {
               const age = t - rp.born;
-              if (age < 3.5) {
+              if (age < 3.8) {
                 const dist = Math.hypot(gx - rp.gx, z - rp.gz);
-                const ring = Math.exp(-Math.pow(dist - age * 3.8, 2) * 0.9);
-                wave -= ring * (1 - age / 3.5) * 0.9;
+                const ring = Math.exp(-Math.pow(dist - age * 4.5, 2) * 0.75);
+                wave -= ring * (1 - age / 3.8) * (amp * 2.6);
               }
             }
-            const gy = 1.55 + wave;
-            const fov = Math.min(w, h) * 0.75;
-            const sx = w * 0.5 + ((gx - camX * 1.5) / z) * fov;
-            const sy = h * 0.52 + ((gy - camY * 0.9) / z) * fov;
-            rowPts.push([sx, sy]);
+            const gy = ySign * (1.45 + wave);
+            const fov = Math.min(w, h) * 0.78;
+            rowPts.push([
+              w * 0.5 + ((gx - camX * 1.5) / z) * fov,
+              h * 0.5 + ((gy - camY * 1.0) / z) * fov
+            ]);
           }
           projGrid.push(rowPts);
         }
 
-        // Expanding square shockwaves at click point
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          const age = t - rp.born;
-          if (age > 3.5) { ripples.splice(i, 1); continue; }
-          const size = 16 + age * 140;
-          ctx.save();
-          ctx.strokeStyle = accent2;
-          ctx.globalAlpha = Math.max(0, (1 - age / 3.5) * 0.55);
-          ctx.lineWidth = 1.5;
-          ctx.strokeRect(rp.sx - size / 2, rp.sy - size / 2, size, size);
-          ctx.restore();
-        }
-
         ctx.save();
-        ctx.strokeStyle = border;
-        ctx.globalAlpha = 0.38;
+        ctx.strokeStyle = strokeCol;
+        ctx.globalAlpha = alpha;
         ctx.lineWidth = 1;
         for (let r = 0; r < rows; r++) {
           ctx.beginPath();
@@ -264,51 +280,76 @@
           ctx.stroke();
         }
         ctx.restore();
+      }
 
-        // 2. 4D Rotating Tesseract projected into 3D -> 2D
-        const aXW = t * 0.75 + camX * 0.6;
-        const aYW = t * 0.55 + camY * 0.6;
-        const aXZ = t * 0.45 + scrollOffset;
-
-        const projected4D = verts4D.map(([vx, vy, vz, vw]) => {
-          // Rotate XW
-          let x1 = vx * Math.cos(aXW) - vw * Math.sin(aXW);
-          let w1 = vx * Math.sin(aXW) + vw * Math.cos(aXW);
-          // Rotate YW
-          let y1 = vy * Math.cos(aYW) - w1 * Math.sin(aYW);
-          let w2 = vy * Math.sin(aYW) + w1 * Math.cos(aYW);
-          // Rotate XZ
-          let x2 = x1 * Math.cos(aXZ) - vz * Math.sin(aXZ);
-          let z1 = x1 * Math.sin(aXZ) + vz * Math.cos(aXZ);
-
-          // 4D -> 3D perspective
-          const wDist = 2.8 - w2;
-          const x3 = x2 / wDist;
-          const y3 = y1 / wDist;
-          const z3 = z1 / wDist + 3.6;
-
-          const scale = Math.min(w, h) * 0.85;
-          const sx = w * 0.5 + (x3 - camX * 0.35) * (scale / z3);
-          const sy = h * 0.44 + (y3 - camY * 0.35) * (scale / z3);
-          return [sx, sy];
-        });
-
-        ctx.save();
-        ctx.strokeStyle = accent;
-        ctx.globalAlpha = 0.28;
-        ctx.lineWidth = 1.4;
-        for (const [i, j] of edges4D) {
-          ctx.beginPath();
-          ctx.moveTo(projected4D[i][0], projected4D[i][1]);
-          ctx.lineTo(projected4D[j][0], projected4D[j][1]);
-          ctx.stroke();
+      function frame() {
+        if (fxMode === "off") {
+          ctx.clearRect(0, 0, w, h);
+          requestAnimationFrame(frame);
+          return;
         }
-        ctx.fillStyle = accent;
-        ctx.globalAlpha = 0.45;
-        for (const [sx, sy] of projected4D) {
-          ctx.fillRect(sx - 2, sy - 2, 4, 4);
+
+        const isExtreme = fxMode === "extreme";
+        t += (isExtreme ? 0.017 : 0.01) + spinBoost;
+        spinBoost *= 0.95;
+        camX += (targetCamX - camX) * 0.06;
+        camY += (targetCamY - camY) * 0.06;
+
+        const cs = getComputedStyle(root);
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const border = cs.getPropertyValue("--border").trim() || "#4a3959";
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Wave planes (floor + mirrored ceiling in extreme mode!)
+        drawWavePlane(1, isExtreme ? 0.52 : 0.3, isExtreme ? 22 : 16, isExtreme ? 16 : 12, border, isExtreme ? 0.48 : 0.32);
+        if (isExtreme) {
+          drawWavePlane(-1, 0.45, 22, 16, border, 0.34);
         }
-        ctx.restore();
+
+        // Click shockwaves (triple nested squares in extreme mode)
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          const age = t - rp.born;
+          if (age > 3.8) { ripples.splice(i, 1); continue; }
+          const rings = isExtreme ? [0, 35, 70] : [0];
+          for (const offset of rings) {
+            const size = Math.max(4, 16 + age * 175 - offset);
+            ctx.save();
+            ctx.strokeStyle = offset === 35 ? accent : accent2;
+            ctx.globalAlpha = Math.max(0, (1 - age / 3.8) * 0.65);
+            ctx.lineWidth = 1.6;
+            ctx.strokeRect(rp.sx - size / 2, rp.sy - size / 2, size, size);
+            ctx.restore();
+          }
+        }
+
+        // Outer 4D Tesseract
+        projectTesseract(
+          t * 0.8 + camX * 0.7,
+          t * 0.6 + camY * 0.7,
+          t * 0.5 + scrollOffset,
+          isExtreme ? 1.08 : 0.82,
+          isExtreme ? 3.2 : 3.7,
+          accent,
+          isExtreme ? 0.42 : 0.25,
+          isExtreme ? 1.8 : 1.3
+        );
+
+        // Inner Counter-Rotating 4D Tesseract (extreme mode)
+        if (isExtreme) {
+          projectTesseract(
+            -t * 1.15 - camX * 0.9,
+            -t * 0.9 + camY * 0.9,
+            -t * 0.7 - scrollOffset,
+            0.62,
+            2.9,
+            accent2,
+            0.38,
+            1.4
+          );
+        }
 
         requestAnimationFrame(frame);
       }
