@@ -316,6 +316,20 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
 
+        ctx.save();
+        ctx.fillStyle = text;
+        ctx.globalAlpha = 0.06;
+        ctx.font = "900 38px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("MADE BY AMAR RASSAM", W * 0.5, H * 0.5);
+        ctx.globalAlpha = 0.28;
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "bottom";
+        ctx.fillText("MADE BY AMAR RASSAM", W - 12, H - 10);
+        ctx.restore();
+
         if (!running) return;
 
         ctx.save();
