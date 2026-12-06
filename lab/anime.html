@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime &amp; Cartoon Action Studio — AmarNL Lab</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .lab-stage {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border: 1px solid var(--border-strong);
+      background: var(--code-bg);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    #animeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .lab-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(12, 10, 16, 0.82);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      pointer-events: none;
+      line-height: 1.5;
+    }
+    .lab-hud strong { color: var(--accent); }
+    .opt-section { margin-top: 14px; }
+    .opt-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .ctrl-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .ctrl-box label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ctrl-box label span { color: var(--accent); }
+    .ctrl-box input[type="range"] { width: 100%; accent-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">LAB 07 // PROCEDURAL CEL-SHADED ANIME &amp; CARTOON RIG</div>
+      <h1>Anime &amp; Cartoon Action Studio</h1>
+      <p>Multi-jointed procedural character rig with <strong>Verlet scarf/hair physics</strong>, <strong>squash-and-stretch</strong>, <strong>anime smear frames</strong>, <strong>B&amp;W impact frames</strong>, and <strong>manga speed lines</strong>. Click anywhere on stage to trigger a burst or beam at your cursor.</p>
+      <div class="btn-row">
+        <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <button class="btn" type="button" data-act="idle">[01: idle]</button>
+        <button class="btn btn-primary" type="button" data-act="run">[02: anime sprint]</button>
+        <button class="btn" type="button" data-act="slash">[03: katana slash]</button>
+        <button class="btn" type="button" data-act="charge">[04: power aura + beam]</button>
+        <button class="btn" type="button" data-act="flip">[05: backflip]</button>
+        <button class="btn" type="button" data-act="dance">[06: cartoon dance]</button>
+      </div>
+    </section>
+
+    <div class="lab-stage">
+      <canvas id="animeCanvas"></canvas>
+      <div class="lab-hud">
+        ACTION: <strong id="hudAct">ANIME_SPRINT</strong> | STYLE: <strong id="hudStyle">ANIME_CEL</strong><br>
+        EXPRESSION: <strong id="hudExpr">DETERMINED</strong> | FPS: <strong id="hudFps">60</strong><br>
+        CLICK STAGE: <strong>TRIGGER IMPACT / SLASH AT CURSOR</strong>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Style, Expressions, Gear &amp; Manga FX</h2>
+
+      <div class="opt-label">Art Style</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" data-style="anime">[style: anime cel-shaded]</button>
+        <button class="btn" type="button" data-style="rubber">[style: 1930s rubber-hose]</button>
+        <button class="btn" type="button" data-style="cyber">[style: cyber-chibi]</button>
+      </div>
+
+      <div class="opt-label">Facial Expression</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" data-expr="determined">[expr: determined]</button>
+        <button class="btn" type="button" data-expr="happy">[expr: starry happy]</button>
+        <button class="btn" type="button" data-expr="shocked">[expr: shocked!]</button>
+        <button class="btn" type="button" data-expr="glow">[expr: glowing eyes]</button>
+      </div>
+
+      <div class="opt-label">Accessories &amp; Visual FX Toggles</div>
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" id="togScarf">[scarf: on]</button>
+        <button class="btn btn-primary" type="button" id="togSword">[katana: on]</button>
+        <button class="btn" type="button" id="togEars">[cat/mecha ears: off]</button>
+        <button class="btn btn-primary" type="button" id="togSpeed">[speed lines: on]</button>
+        <button class="btn" type="button" id="togGhost">[afterimage trail: off]</button>
+        <button class="btn btn-primary" type="button" id="togImpact">[impact flash: on]</button>
+      </div>
+
+      <div class="ctrl-grid">
+        <div class="ctrl-box">
+          <label>animation speed <span id="valSpd">1.00x</span></label>
+          <input type="range" id="rngSpd" min="0.2" max="2.5" step="0.05" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>wind / scarf turbulence <span id="valWind">1.00x</span></label>
+          <input type="range" id="rngWind" min="0" max="2.5" step="0.05" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>squash &amp; stretch <span id="valSquash">1.00x</span></label>
+          <input type="range" id="rngSquash" min="0" max="2.0" step="0.05" value="1.0" />
+        </div>
+        <div class="ctrl-box">
+          <label>ink outline weight <span id="valInk">3.5px</span></label>
+          <input type="range" id="rngInk" min="1" max="7" step="0.5" value="3.5" />
+        </div>
+        <div class="ctrl-box">
+          <label>aura / energy particles <span id="valAura">1.00x</span></label>
+          <input type="range" id="rngAura" min="0" max="2.5" step="0.05" value="1.0" />
+        </div>
+      </div>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>
+    initSiteShell("lab", "..");
+
+    (function () {
+      const canvas = document.getElementById("animeCanvas");
+      const ctx = canvas.getContext("2d");
+      const hudAct = document.getElementById("hudAct");
+      const hudStyle = document.getElementById("hudStyle");
+      const hudExpr = document.getElementById("hudExpr");
+      const hudFps = document.getElementById("hudFps");
+
+      let W = 800, H = 540;
+      const state = {
+        act: "run",
+        style: "anime",
+        expr: "determined",
+        scarf: true,
+        sword: true,
+        ears: false,
+        speedLines: true,
+        ghosts: false,
+        impactFlash: true,
+        spd: 1.0,
+        wind: 1.0,
+        squash: 1.0,
+        ink: 3.5,
+        aura: 1.0,
+        t: 0,
+        shake: 0,
+        flash: 0,
+        slashTimer: 0,
+        beamTimer: 0,
+        cx: 400,
+        cy: 340
+      };
+
+      // Verlet scarf chain (10 nodes)
+      const scarfNodes = Array.from({ length: 10 }, (_, i) => ({ x: 400 - i * 14, y: 260, ox: 400 - i * 14, oy: 260 }));
+      const particles = [];
+      const ghosts = [];
+      const popups = [];
+
+      function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = canvas.width = Math.max(320, Math.floor(r.width));
+        H = canvas.height = Math.max(260, Math.floor(r.height));
+        state.cx = W * 0.5;
+        state.cy = H * 0.72;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      function spawnParticles(x, y, count, col, speed) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.4 + Math.random()) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp - 1.2,
+            life: 1.0,
+            sz: 2 + Math.random() * 4,
+            col
+          });
+        }
+      }
+
+      function addPopup(x, y, text) {
+        popups.push({ x, y, text, life: 1.0, rot: (Math.random() - 0.5) * 0.4 });
+      }
+
+      canvas.addEventListener("click", (e) => {
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+        state.shake = 12;
+        if (state.impactFlash) state.flash = 1.0;
+        if (state.act === "charge") {
+          state.beamTimer = 1.0;
+          addPopup(mx, my - 20, "KAME-BLAST!");
+        } else {
+          state.slashTimer = 1.0;
+          addPopup(mx, my - 20, state.style === "rubber" ? "POW!" : "SLASH!!");
+        }
+        spawnParticles(mx, my, 24, "#f2b33d", 7);
+      });
+
+      const bindGroup = (attr, key, hudEl, transform) => {
+        document.querySelectorAll(`[${attr}]`).forEach((b) => {
+          b.addEventListener("click", () => {
+            document.querySelectorAll(`[${attr}]`).forEach((x) => x.classList.remove("btn-primary"));
+            b.classList.add("btn-primary");
+            state[key] = b.getAttribute(attr);
+            hudEl.textContent = transform(state[key]);
+            if (key === "act" && state.act === "slash") state.slashTimer = 1.0;
+            if (key === "act" && state.act === "charge") state.beamTimer = 0.0;
+          });
+        });
+      };
+      bindGroup("data-act", "act", hudAct, (v) => v.toUpperCase());
+      bindGroup("data-style", "style", hudStyle, (v) => v.toUpperCase());
+      bindGroup("data-expr", "expr", hudExpr, (v) => v.toUpperCase());
+
+      const bindToggle = (id, key, label) => {
+        const el = document.getElementById(id);
+        el.addEventListener("click", () => {
+          state[key] = !state[key];
+          el.textContent = `[${label}: ${state[key] ? "on" : "off"}]`;
+          el.classList.toggle("btn-primary", state[key]);
+        });
+      };
+      bindToggle("togScarf", "scarf", "scarf");
+      bindToggle("togSword", "sword", "katana");
+      bindToggle("togEars", "ears", "cat/mecha ears");
+      bindToggle("togSpeed", "speedLines", "speed lines");
+      bindToggle("togGhost", "ghosts", "afterimage trail");
+      bindToggle("togImpact", "impactFlash", "impact flash");
+
+      const bindRange = (id, out, key, suf) => {
+        const el = document.getElementById(id), o = document.getElementById(out);
+        el.addEventListener("input", () => {
+          state[key] = parseFloat(el.value);
+          o.textContent = state[key].toFixed(key === "ink" ? 1 : 2) + suf;
+        });
+      };
+      bindRange("rngSpd", "valSpd", "spd", "x");
+      bindRange("rngWind", "valWind", "wind", "x");
+      bindRange("rngSquash", "valSquash", "squash", "x");
+      bindRange("rngInk", "valInk", "ink", "px");
+      bindRange("rngAura", "valAura", "aura", "x");
+
+      function drawLimb(x1, y1, x2, y2, w, fill, ink, inkW, curved) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = w + inkW * 2;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        if (curved) ctx.quadraticCurveTo((x1 + x2) * 0.5, (y1 + y2) * 0.5 + 10, x2, y2);
+        else ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = fill;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+
+      function drawCharacter(x, y, pose, alpha, isGhost, colors) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.scale(pose.sx, pose.sy);
+        ctx.rotate(pose.tilt);
+
+        const ink = isGhost ? colors.accent : "#0d0a12";
+        const bodyFill = isGhost ? colors.accent : (state.style === "rubber" ? "#1e1b22" : (state.style === "cyber" ? "#2d3748" : "#222938"));
+        const skinFill = isGhost ? colors.accent : (state.style === "rubber" ? "#f4efe6" : "#ffe0c4");
+        const hairFill = isGhost ? colors.accent : (state.style === "rubber" ? "#0d0a12" : colors.accent);
+        const inkW = state.ink;
+
+        // Back Leg
+        drawLimb(-8, -32, pose.blKneeX, pose.blKneeY, 12, bodyFill, ink, inkW, state.style === "rubber");
+        drawLimb(pose.blKneeX, pose.blKneeY, pose.blFootX, pose.blFootY, 11, bodyFill, ink, inkW, state.style === "rubber");
+
+        // Back Arm
+        drawLimb(-6, -78, pose.baElbX, pose.baElbY, 10, bodyFill, ink, inkW, state.style === "rubber");
+        drawLimb(pose.baElbX, pose.baElbY, pose.baHandX, pose.baHandY, 9, skinFill, ink, inkW, state.style === "rubber");
+
+        // Torso
+        ctx.fillStyle = bodyFill;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = inkW;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-16, -86, 32, 54, state.style === "cyber" ? 2 : 10) : ctx.rect(-16, -86, 32, 54);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cel shadow band on torso
+        if (!isGhost && state.style !== "rubber") {
+          ctx.fillStyle = "rgba(0,0,0,0.28)";
+          ctx.fillRect(-14, -84, 10, 50);
+        }
+
+        // Front Leg
+        drawLimb(8, -32, pose.flKneeX, pose.flKneeY, 13, bodyFill, ink, inkW, state.style === "rubber");
+        drawLimb(pose.flKneeX, pose.flKneeY, pose.flFootX, pose.flFootY, 12, bodyFill, ink, inkW, state.style === "rubber");
+
+        // Head
+        const headR = state.style === "cyber" ? 24 : 21;
+        ctx.save();
+        ctx.translate(pose.headX, -108 + pose.headY);
+        ctx.rotate(pose.headTilt);
+
+        // Ears if enabled
+        if (state.ears) {
+          ctx.fillStyle = hairFill;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = inkW;
+          [-1, 1].forEach((side) => {
+            ctx.beginPath();
+            ctx.moveTo(side * 8, -16);
+            ctx.lineTo(side * 22, -36);
+            ctx.lineTo(side * 20, -8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+        }
+
+        // Face circle / anime chin
+        ctx.fillStyle = skinFill;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = inkW;
+        ctx.beginPath();
+        ctx.arc(0, 0, headR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Eyes
+        if (!isGhost) {
+          const blink = (Math.sin(state.t * 1.9) > 0.96);
+          if (state.style === "rubber") {
+            // Classic 1930s pie-cut cartoon eyes
+            ctx.fillStyle = "#0d0a12";
+            [-6, 7].forEach((ex) => {
+              ctx.beginPath();
+              ctx.ellipse(ex, -2, 3.5, blink ? 1 : 7, 0, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          } else {
+            // Anime eyes
+            const eyeY = 1;
+            const eyeColor = state.expr === "glow" ? colors.accent : (state.style === "cyber" ? "#4ade80" : colors.accent2);
+            [-7, 8].forEach((ex) => {
+              if (blink) {
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(ex - 4, eyeY);
+                ctx.lineTo(ex + 4, eyeY);
+                ctx.stroke();
+              } else if (state.expr === "happy") {
+                ctx.strokeStyle = ink;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(ex, eyeY + 2, 4.5, Math.PI, 0);
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = "#fff";
+                ctx.fillRect(ex - 4, eyeY - 5, 8, 9);
+                ctx.fillStyle = eyeColor;
+                ctx.fillRect(ex - 2.5, eyeY - 4, 6, 7);
+                ctx.fillStyle = "#fff";
+                ctx.fillRect(ex - 1, eyeY - 3, 2, 2);
+                if (state.expr === "determined" || state.expr === "glow") {
+                  ctx.strokeStyle = ink;
+                  ctx.lineWidth = 2.5;
+                  ctx.beginPath();
+                  ctx.moveTo(ex - 5, eyeY - 7);
+                  ctx.lineTo(ex + 5, eyeY - 5);
+                  ctx.stroke();
+                }
+              }
+            });
+            if (state.expr === "shocked") {
+              // Sweatdrop
+              ctx.fillStyle = "#60a5fa";
+              ctx.beginPath();
+              ctx.arc(-16, -8, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Spiky Anime Hair
+        if (state.style !== "rubber") {
+          ctx.fillStyle = hairFill;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = inkW;
+          ctx.beginPath();
+          ctx.moveTo(-headR - 2, -2);
+          ctx.lineTo(-headR - 10, -14);
+          ctx.lineTo(-14, -headR - 4);
+          ctx.lineTo(-4, -headR - 14);
+          ctx.lineTo(8, -headR - 6);
+          ctx.lineTo(18, -headR - 10);
+          ctx.lineTo(headR + 6, -4);
+          ctx.lineTo(14, -8);
+          ctx.lineTo(4, -2);
+          ctx.lineTo(-6, -10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Front Arm + Katana
+        drawLimb(8, -78, pose.faElbX, pose.faElbY, 11, bodyFill, ink, inkW, state.style === "rubber");
+        drawLimb(pose.faElbX, pose.faElbY, pose.faHandX, pose.faHandY, 9, skinFill, ink, inkW, state.style === "rubber");
+
+        if (state.sword && !isGhost) {
+          ctx.save();
+          ctx.translate(pose.faHandX, pose.faHandY);
+          ctx.rotate(pose.swordAngle);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2;
+          ctx.fillRect(0, -3, 66, 5);
+          ctx.strokeRect(0, -3, 66, 5);
+          ctx.fillStyle = colors.accent;
+          ctx.fillRect(-12, -5, 14, 9);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      let frames = 0, lastFps = performance.now();
+      function loop(now) {
+        requestAnimationFrame(loop);
+        frames++;
+        if (now - lastFps > 500) {
+          hudFps.textContent = Math.round((frames * 1000) / (now - lastFps));
+          frames = 0; lastFps = now;
+        }
+
+        const dt = 0.016 * state.spd;
+        state.t += dt;
+        const t = state.t;
+
+        const cs = getComputedStyle(document.documentElement);
+        const bg = cs.getPropertyValue("--code-bg").trim() || "#100c16";
+        const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
+        const text = cs.getPropertyValue("--text").trim() || "#f2e9dc";
+
+        // Impact frame B&W flash
+        if (state.flash > 0.05) {
+          ctx.fillStyle = state.flash > 0.5 ? "#ffffff" : "#000000";
+          ctx.fillRect(0, 0, W, H);
+          state.flash *= 0.82;
+        } else {
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.save();
+        if (state.shake > 0.2) {
+          ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+          state.shake *= 0.86;
+        }
+
+        // Speed lines
+        if (state.speedLines && (state.act === "run" || state.act === "slash" || state.act === "charge")) {
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < 18; i++) {
+            const ly = ((i * 37 + now * 0.2) % H);
+            const lx = ((i * 193 - now * 1.4 * state.spd) % W + W) % W;
+            ctx.beginPath();
+            ctx.moveTo(lx, ly);
+            ctx.lineTo(lx + 90, ly);
+            ctx.stroke();
+          }
+        }
+
+        // Ground line
+        const groundY = H * 0.74;
+        ctx.strokeStyle = accent2;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, groundY);
+        ctx.lineTo(W, groundY);
+        ctx.stroke();
+
+        // Compute character pose
+        const sq = state.squash;
+        const pose = {
+          x: state.cx, y: groundY,
+          sx: 1, sy: 1, tilt: 0,
+          headX: 0, headY: 0, headTilt: 0,
+          flKneeX: 10, flKneeY: -16, flFootX: 12, flFootY: 0,
+          blKneeX: -10, blKneeY: -16, blFootX: -12, blFootY: 0,
+          faElbX: 16, faElbY: -56, faHandX: 28, faHandY: -46,
+          baElbX: -16, baElbY: -56, baHandX: -26, baHandY: -48,
+          swordAngle: -0.35
+        };
+
+        if (state.act === "idle") {
+          const b = Math.sin(t * 3.2);
+          pose.sy = 1 + b * 0.03 * sq;
+          pose.sx = 1 - b * 0.02 * sq;
+          pose.headY = b * 2;
+        } else if (state.act === "run") {
+          const c = t * 11;
+          pose.tilt = 0.42;
+          pose.y = groundY - Math.abs(Math.sin(c)) * 14;
+          pose.sy = 1 + Math.sin(c * 2) * 0.06 * sq;
+          pose.sx = 1 - Math.sin(c * 2) * 0.05 * sq;
+          pose.flKneeX = Math.sin(c) * 26 + 8;
+          pose.flKneeY = -18 + Math.cos(c) * 8;
+          pose.flFootX = Math.sin(c - 0.5) * 34;
+          pose.flFootY = Math.min(0, Math.cos(c - 0.5) * 16);
+          pose.blKneeX = Math.sin(c + Math.PI) * 26 + 8;
+          pose.blKneeY = -18 + Math.cos(c + Math.PI) * 8;
+          pose.blFootX = Math.sin(c + Math.PI - 0.5) * 34;
+          pose.blFootY = Math.min(0, Math.cos(c + Math.PI - 0.5) * 16);
+          // Anime arms trailing back!
+          pose.faElbX = -22; pose.faElbY = -66; pose.faHandX = -46; pose.faHandY = -58;
+          pose.baElbX = -26; pose.baElbY = -70; pose.baHandX = -52; pose.baHandY = -64;
+          pose.swordAngle = 2.7;
+          if (Math.random() < 0.3) spawnParticles(pose.x - 16, groundY, 1, accent2, 2.2);
+        } else if (state.act === "slash") {
+          const c = (t * 2.2) % 1;
+          if (c < 0.25) {
+            pose.tilt = -0.3;
+            pose.faElbX = -10; pose.faElbY = -92; pose.faHandX = -22; pose.faHandY = -112;
+            pose.swordAngle = -2.4;
+          } else if (c < 0.5) {
+            pose.tilt = 0.55;
+            pose.x += 48;
+            pose.faElbX = 30; pose.faElbY = -68; pose.faHandX = 56; pose.faHandY = -60;
+            pose.swordAngle = 0.25;
+            // Smear arc!
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.arc(pose.x + 12, pose.y - 68, 86, -1.3, 0.7);
+            ctx.stroke();
+            if (c < 0.3) spawnParticles(pose.x + 80, pose.y - 60, 4, accent, 5);
+          } else {
+            pose.tilt = 0.25;
+            pose.faElbX = 22; pose.faElbY = -58; pose.faHandX = 40; pose.faHandY = -44;
+            pose.swordAngle = 0.7;
+          }
+        } else if (state.act === "charge") {
+          pose.y = groundY - 26 + Math.sin(t * 8) * 5;
+          pose.tilt = -0.08;
+          pose.faElbX = 16; pose.faElbY = -68; pose.faHandX = 24; pose.faHandY = -52;
+          pose.baElbX = -16; pose.baElbY = -68; pose.baHandX = -22; pose.baHandY = -52;
+          // Aura flames
+          if (state.aura > 0) {
+            for (let i = 0; i < 3 * state.aura; i++) {
+              particles.push({
+                x: pose.x + (Math.random() - 0.5) * 56,
+                y: pose.y - Math.random() * 20,
+                vx: (Math.random() - 0.5) * 1.2,
+                vy: -3 - Math.random() * 4,
+                life: 0.7,
+                sz: 3 + Math.random() * 4,
+                col: Math.random() > 0.4 ? accent : "#fff"
+              });
+            }
+          }
+          if (state.beamTimer > 0) {
+            state.beamTimer -= 0.025;
+            ctx.fillStyle = accent;
+            ctx.fillRect(pose.x + 28, pose.y - 76, W - pose.x, 34 * state.beamTimer);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(pose.x + 28, pose.y - 66, W - pose.x, 14 * state.beamTimer);
+          }
+        } else if (state.act === "flip") {
+          const c = (t * 1.3) % 1;
+          const jump = Math.sin(c * Math.PI);
+          pose.y = groundY - jump * 145;
+          pose.tilt = c * Math.PI * 2;
+          pose.sy = (c < 0.1 || c > 0.9) ? 1 - 0.25 * sq : 1 + 0.1 * sq;
+          pose.sx = 2 - pose.sy;
+          pose.flKneeX = 16; pose.flKneeY = -28; pose.flFootX = 6; pose.flFootY = -12;
+          pose.blKneeX = -12; pose.blKneeY = -28; pose.blFootX = -4; pose.blFootY = -12;
+        } else if (state.act === "dance") {
+          const b = Math.sin(t * 8);
+          const b2 = Math.cos(t * 4);
+          pose.sy = 1 + Math.abs(b) * 0.12 * sq;
+          pose.sx = 1 - Math.abs(b) * 0.08 * sq;
+          pose.headTilt = b2 * 0.25;
+          pose.faElbX = 24; pose.faElbY = -75 + b * 14; pose.faHandX = 42; pose.faHandY = -92 - b * 18;
+          pose.baElbX = -24; pose.baElbY = -75 - b * 14; pose.baHandX = -42; pose.baHandY = -92 + b * 18;
+          pose.flFootX = 14 + b2 * 10;
+          pose.blFootX = -14 - b2 * 10;
+        }
+
+        // Update Verlet scarf
+        if (state.scarf) {
+          const neckX = pose.x + Math.sin(pose.tilt) * -82;
+          const neckY = pose.y - Math.cos(pose.tilt) * 82;
+          scarfNodes[0].x = neckX;
+          scarfNodes[0].y = neckY;
+          const windX = (-2.6 - (state.act === "run" ? 3.5 : 0)) * state.wind;
+          for (let i = 1; i < scarfNodes.length; i++) {
+            const n = scarfNodes[i];
+            const vx = (n.x - n.ox) * 0.92;
+            const vy = (n.y - n.oy) * 0.92;
+            n.ox = n.x; n.oy = n.y;
+            n.x += vx + windX + Math.sin(now * 0.01 + i) * 0.5 * state.wind;
+            n.y += vy + 0.25;
+          }
+          for (let it = 0; it < 4; it++) {
+            for (let i = 1; i < scarfNodes.length; i++) {
+              const a = scarfNodes[i - 1], b = scarfNodes[i];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const diff = (12 - d) / d;
+              if (i === 1) { b.x += dx * diff; b.y += dy * diff; }
+              else { a.x -= dx * diff * 0.5; a.y -= dy * diff * 0.5; b.x += dx * diff * 0.5; b.y += dy * diff * 0.5; }
+            }
+          }
+          ctx.strokeStyle = "#0d0a12";
+          ctx.lineWidth = 10 + state.ink * 2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(scarfNodes[0].x, scarfNodes[0].y);
+          for (let i = 1; i < scarfNodes.length; i++) ctx.lineTo(scarfNodes[i].x, scarfNodes[i].y);
+          ctx.stroke();
+
+          ctx.strokeStyle = accent;
+          ctx.lineWidth = 10;
+          ctx.stroke();
+        }
+
+        // Afterimage Ghosts
+        if (state.ghosts) {
+          if (frames % 3 === 0) ghosts.push({ x: pose.x, y: pose.y, pose: { ...pose }, life: 0.6 });
+          for (let i = ghosts.length - 1; i >= 0; i--) {
+            const g = ghosts[i];
+            g.x -= 3.5;
+            g.life -= 0.04;
+            drawCharacter(g.x, g.y, g.pose, g.life * 0.5, true, { accent, accent2, text });
+            if (g.life <= 0) ghosts.splice(i, 1);
+          }
+        }
+
+        // Main character
+        drawCharacter(pose.x, pose.y, pose, 1.0, false, { accent, accent2, text });
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy;
+          p.life -= 0.03;
+          ctx.fillStyle = p.col;
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillRect(p.x, p.y, p.sz, p.sz);
+          ctx.globalAlpha = 1.0;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Manga Onomatopoeia Popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y -= 1.2;
+          pop.life -= 0.025;
+          ctx.save();
+          ctx.translate(pop.x, pop.y);
+          ctx.rotate(pop.rot);
+          ctx.globalAlpha = Math.max(0, pop.life);
+          ctx.font = "900 24px Impact, sans-serif";
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 5;
+          ctx.strokeText(pop.text, 0, 0);
+          ctx.fillStyle = accent;
+          ctx.fillText(pop.text, 0, 0);
+          ctx.restore();
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
