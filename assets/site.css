@@ -201,6 +201,37 @@ body {
   .svg-toy { display: none; }
 }
 
+/* Show-Background-Only Mode */
+body.bg-only .container,
+body.bg-only .svg-toy {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.container {
+  transition: opacity 0.25s ease;
+}
+
+.bg-hud {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 25;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 10px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+@media (max-width: 900px) {
+  .bg-hud { display: none; }
+}
+
 /* Top Bar */
 .topbar {
   position: sticky;

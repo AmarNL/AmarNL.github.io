@@ -22,6 +22,7 @@
             <a class="nav-link ${activeKey === "security" ? "active" : ""}" href="${base}/security/index.html">security</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
+            <button id="bgOnlyBtn" class="theme-btn" type="button" title="Hide content to view 3D background">bg: only</button>
             <select id="themeSelect" class="theme-btn" aria-label="Choose theme">
               <option value="mytheme">theme: MyTheme</option>
               <option value="dark">theme: nordic-dark</option>
@@ -39,6 +40,12 @@
         const next = sel.value;
         root.setAttribute("data-theme", next);
         localStorage.setItem("amarnl-theme", next);
+      });
+
+      const bgBtn = document.getElementById("bgOnlyBtn");
+      bgBtn.addEventListener("click", () => {
+        const active = document.body.classList.toggle("bg-only");
+        bgBtn.textContent = active ? "show site" : "bg: only";
       });
     }
 
@@ -159,18 +166,44 @@
       }
 
       let t = 0;
+      let spinBoost = 0;
+      const ripples = [];
+
+      const hud = document.createElement("div");
+      hud.className = "bg-hud";
+      hud.textContent = "SPACE // CLICK ANYWHERE TO PULSE";
+      document.body.appendChild(hud);
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("a, button, input, select, .card, .group-block, .side-box, .panel, .topbar, .svg-toy")) return;
+        const nx = (e.clientX / Math.max(w, 1) - 0.5) * 14;
+        const nz = 3.5 + (1 - e.clientY / Math.max(h, 1)) * 6;
+        ripples.push({
+          sx: e.clientX,
+          sy: e.clientY,
+          gx: nx,
+          gz: nz,
+          born: t,
+          r: 4
+        });
+        spinBoost = Math.min(spinBoost + 0.06, 0.14);
+        hud.textContent = `PULSE @ ${e.clientX},${e.clientY} // 4D SPIN BOOST`;
+      });
+
       function frame() {
-        t += 0.011;
+        t += 0.011 + spinBoost;
+        spinBoost *= 0.96;
         camX += (targetCamX - camX) * 0.05;
         camY += (targetCamY - camY) * 0.05;
 
         const cs = getComputedStyle(root);
         const accent = cs.getPropertyValue("--accent").trim() || "#f2b33d";
+        const accent2 = cs.getPropertyValue("--accent-2").trim() || "#d9a066";
         const border = cs.getPropertyValue("--border").trim() || "#4a3959";
 
         ctx.clearRect(0, 0, w, h);
 
-        // 1. 3D Morphing Perspective Wave Floor
+        // 1. 3D Morphing Perspective Wave Floor + Click Ripples
         const cols = 18, rows = 14;
         const projGrid = [];
         for (let r = 0; r < rows; r++) {
@@ -178,7 +211,15 @@
           const z = 1.6 + r * 0.65;
           for (let c = 0; c < cols; c++) {
             const gx = (c - cols / 2 + 0.5) * 1.15;
-            const wave = Math.sin(gx * 0.7 + t * 1.4) * Math.cos(z * 0.8 - t + scrollOffset) * 0.35;
+            let wave = Math.sin(gx * 0.7 + t * 1.4) * Math.cos(z * 0.8 - t + scrollOffset) * 0.35;
+            for (const rp of ripples) {
+              const age = t - rp.born;
+              if (age < 3.5) {
+                const dist = Math.hypot(gx - rp.gx, z - rp.gz);
+                const ring = Math.exp(-Math.pow(dist - age * 3.8, 2) * 0.9);
+                wave -= ring * (1 - age / 3.5) * 0.9;
+              }
+            }
             const gy = 1.55 + wave;
             const fov = Math.min(w, h) * 0.75;
             const sx = w * 0.5 + ((gx - camX * 1.5) / z) * fov;
@@ -186,6 +227,20 @@
             rowPts.push([sx, sy]);
           }
           projGrid.push(rowPts);
+        }
+
+        // Expanding square shockwaves at click point
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          const age = t - rp.born;
+          if (age > 3.5) { ripples.splice(i, 1); continue; }
+          const size = 16 + age * 140;
+          ctx.save();
+          ctx.strokeStyle = accent2;
+          ctx.globalAlpha = Math.max(0, (1 - age / 3.5) * 0.55);
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(rp.sx - size / 2, rp.sy - size / 2, size, size);
+          ctx.restore();
         }
 
         ctx.save();
