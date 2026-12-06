@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AmarNL — Software &amp; Tools Index</title>
+  <title>AmarNL — Software &amp; Systems</title>
   <link rel="stylesheet" href="./assets/site.css" />
 </head>
 <body>
@@ -11,46 +11,62 @@
   <header id="siteHeader"></header>
 
   <main class="container">
-    <section class="hero" id="hero">
-      <div class="eyebrow">AMAR RASSAM // THE HAGUE, NL // IN IT SINCE 1999</div>
-      <h1>Software, Utilities &amp; Tools Index</h1>
-      <p>Started on 10BASE2 coax, Token Ring, Novell NetWare &amp; Windows NT 3.5. Today I build small, local-first open-source tools across Windows, macOS, Linux, Android &amp; iOS — from Swift and C# desktop apps to x86-64 NASM utilities.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="./guides/index.html">[guides]</a>
-        <a class="btn" href="https://github.com/AmarNL">[github]</a>
-        <a class="btn" href="https://rassam.nl">[rassam.nl]</a>
-        <a class="btn" href="https://amar.rassam.nl">[resume]</a>
-      </div>
-    </section>
+    <div class="split-shell">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <section class="side-box">
+          <h1 class="side-name">Amar Rassam</h1>
+          <div class="side-meta">@AmarNL // The Hague, NL</div>
+          <p class="side-bio">In IT since 1999 (10BASE2 coax, Token Ring, NetWare &amp; NT 3.5). Building local-first open-source tools across Windows, macOS, Linux, Android &amp; iOS.</p>
+        </section>
 
-    <section class="controls" aria-label="Filter projects">
-      <div class="controls-top">
-        <span class="prompt-prefix">&gt; filter:</span>
-        <input id="search" class="search" type="search" placeholder="name, stack, or keyword..." aria-label="Search projects" />
-        <span id="countLabel" class="count-label">29 / 29</span>
-      </div>
-      <div class="filter-row">
-        <div class="pills" id="pills">
-          <button class="pill active" data-filter="all">all (29)</button>
-          <button class="pill" data-filter="built">built (15)</button>
-          <button class="pill" data-filter="planned">planned (14)</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <select id="stackFilter" class="stack-select" aria-label="Filter by stack">
-            <option value="all">stack: all</option>
-            <option value="Swift">Swift</option>
-            <option value="C#">C#</option>
-            <option value="C++">C++</option>
-            <option value="Python">Python</option>
-            <option value="NASM">x86-64 NASM</option>
-            <option value="Shell">Shell / Batch</option>
-          </select>
-          <button id="viewToggle" class="pill" type="button">view: grid</button>
-        </div>
-      </div>
-    </section>
+        <section class="side-box">
+          <h2>Status</h2>
+          <div class="side-list" id="statusFilters">
+            <button class="side-btn active" data-status="all"><span>All Projects</span><span>29</span></button>
+            <button class="side-btn" data-status="built"><span>Built &amp; Working</span><span>15</span></button>
+            <button class="side-btn" data-status="planned"><span>Planned</span><span>14</span></button>
+          </div>
+        </section>
 
-    <section id="projectsRoot"></section>
+        <section class="side-box">
+          <h2>Stack</h2>
+          <div class="side-list" id="stackFilters">
+            <button class="side-btn active" data-stack="all"><span>All Stacks</span><span>29</span></button>
+            <button class="side-btn" data-stack="Python"><span>Python</span><span>14</span></button>
+            <button class="side-btn" data-stack="NASM"><span>x86-64 NASM</span><span>4</span></button>
+            <button class="side-btn" data-stack="C#"><span>C#</span><span>3</span></button>
+            <button class="side-btn" data-stack="Swift"><span>Swift</span><span>2</span></button>
+            <button class="side-btn" data-stack="C++"><span>C++</span><span>1</span></button>
+            <button class="side-btn" data-stack="Shell"><span>Shell / Batch</span><span>2</span></button>
+          </div>
+        </section>
+
+        <section class="side-box side-links">
+          <h2>Links</h2>
+          <a href="./guides/index.html">→ App Guides (15)</a>
+          <a href="https://github.com/AmarNL">→ GitHub (@AmarNL)</a>
+          <a href="https://rassam.nl">→ rassam.nl</a>
+          <a href="https://amar.rassam.nl">→ Resume (amar.rassam.nl)</a>
+          <a href="https://www.linkedin.com/in/amarrassam">→ LinkedIn</a>
+        </section>
+      </aside>
+
+      <!-- Right Main Pane -->
+      <section class="main-pane">
+        <div class="search-strip">
+          <span class="prompt-prefix">&gt;</span>
+          <input id="search" class="search" type="search" placeholder="Search 29 projects by name, stack, or keyword..." aria-label="Search projects" />
+          <span id="countLabel" class="count-label">29 / 29</span>
+        </div>
+
+        <div id="featuredWrap">
+          <div class="featured-grid" id="featuredGrid"></div>
+        </div>
+
+        <div id="groupsRoot" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </section>
+    </div>
 
     <footer id="siteFooter"></footer>
   </main>
@@ -59,140 +75,163 @@
   <script>
     initSiteShell("home", ".");
 
-    const PROJECTS = [
-      { name: "Rezmith", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/rezmith.html", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
-      { name: "SideGrip", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/sidegrip.html", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
-      { name: "SideGrip-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/sidegrip.html", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
-      { name: "CryptSync-Local", status: "built", lang: "C++", stack: "C++ • Win/Mac/Linux", guide: "./guides/cryptsync-local.html", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
-      { name: "KeeForge-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/keeforge-x.html", desc: "Simple KeePass vault password manager (v0.4.1)." },
-      { name: "LenovoBiosGui", status: "built", lang: "C#", stack: "C# / PS • Win", guide: "./guides/lenovobiosgui.html", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
-      { name: "LidClose-Control", status: "built", lang: "Shell", stack: "Batch • Win", guide: "./guides/lidclose-control.html", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
-      { name: "HashForge", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/hashforge.html", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
-      { name: "EnvGuard", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/envguard.html", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
-      { name: "WakeDeck", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/wakedeck.html", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
-      { name: "RetroBench", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/retrobench.html", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
-      { name: "hex-dump", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
-      { name: "magic-check", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
-      { name: "win-sysinfo", status: "built", lang: "NASM", stack: "x86-64 NASM • Win", guide: "./guides/nasm-tools.html", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
-      { name: "xor-crypt", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." },
+    const FEATURED = [
+      { name: "Rezmith", stack: "Swift • macOS", guide: "./guides/rezmith.html", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
+      { name: "SideGrip", stack: "Swift • macOS", guide: "./guides/sidegrip.html", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
+      { name: "CryptSync-Local", stack: "C++ • Win/Mac/Linux", guide: "./guides/cryptsync-local.html", desc: "Keeps an encrypted mirror copy of a folder in sync locally (v1.1)." },
+      { name: "KeeForge-X", stack: "C# • Win/Linux", guide: "./guides/keeforge-x.html", desc: "Simple KeePass vault password manager for Windows and Linux (v0.4.1)." }
+    ];
 
-      { name: "FirmScope", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
-      { name: "UEFI-Diff", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
-      { name: "NetWatch-Local", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
-      { name: "PersistScan", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform startup & persistence auditor with YARA support." },
-      { name: "PcapLens", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
-      { name: "VaultDrop", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
-      { name: "MetaStrip", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
-      { name: "SealBox", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." },
-      { name: "MacTool-X", status: "planned", lang: "Shell", stack: "Shell • macOS", guide: "./guides/index.html#planned", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." },
-      { name: "ClipVault", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Local-first encrypted clipboard history & snippet manager." },
-      { name: "HomePing", status: "planned", lang: "Python", stack: "Mobile • Android/iOS", guide: "./guides/index.html#planned", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
-      { name: "DeskPulse", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
-      { name: "PixelForge-Icon", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
-      { name: "TerminalDJ", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
+    const GROUPS = [
+      {
+        title: "Desktop & System Utilities",
+        items: [
+          { name: "Rezmith", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/rezmith.html", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
+          { name: "SideGrip", status: "built", lang: "Swift", stack: "Swift • macOS", guide: "./guides/sidegrip.html", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
+          { name: "SideGrip-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/sidegrip.html", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
+          { name: "LenovoBiosGui", status: "built", lang: "C#", stack: "C# / PS • Win", guide: "./guides/lenovobiosgui.html", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
+          { name: "LidClose-Control", status: "built", lang: "Shell", stack: "Batch • Win", guide: "./guides/lidclose-control.html", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
+          { name: "RetroBench", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/retrobench.html", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
+          { name: "MacTool-X", status: "planned", lang: "Shell", stack: "Shell • macOS", guide: "./guides/index.html#planned", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." }
+        ]
+      },
+      {
+        title: "Security, Encryption & Firmware",
+        items: [
+          { name: "CryptSync-Local", status: "built", lang: "C++", stack: "C++ • Win/Mac/Linux", guide: "./guides/cryptsync-local.html", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
+          { name: "KeeForge-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/keeforge-x.html", desc: "Simple KeePass vault password manager (v0.4.1)." },
+          { name: "HashForge", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/hashforge.html", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
+          { name: "EnvGuard", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/envguard.html", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
+          { name: "FirmScope", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
+          { name: "UEFI-Diff", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
+          { name: "PersistScan", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform startup & persistence auditor with YARA support." },
+          { name: "PcapLens", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
+          { name: "VaultDrop", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
+          { name: "MetaStrip", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
+          { name: "SealBox", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." }
+        ]
+      },
+      {
+        title: "x86-64 NASM Assembly",
+        items: [
+          { name: "hex-dump", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
+          { name: "magic-check", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
+          { name: "win-sysinfo", status: "built", lang: "NASM", stack: "x86-64 NASM • Win", guide: "./guides/nasm-tools.html", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
+          { name: "xor-crypt", status: "built", lang: "NASM", stack: "x86-64 NASM", guide: "./guides/nasm-tools.html", desc: "Dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." }
+        ]
+      },
+      {
+        title: "Homelab, Mobile & Creative",
+        items: [
+          { name: "WakeDeck", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/wakedeck.html", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
+          { name: "NetWatch-Local", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
+          { name: "ClipVault", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Local-first encrypted clipboard history & snippet manager." },
+          { name: "HomePing", status: "planned", lang: "Python", stack: "Mobile • Android/iOS", guide: "./guides/index.html#planned", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
+          { name: "DeskPulse", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
+          { name: "PixelForge-Icon", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
+          { name: "TerminalDJ", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
+        ]
+      }
     ];
 
     let statusFilter = "all";
     let stackFilter = "all";
-    let viewMode = "table";
     let query = "";
 
-    const rootEl = document.getElementById("projectsRoot");
+    const featuredWrap = document.getElementById("featuredWrap");
+    const featuredGrid = document.getElementById("featuredGrid");
+    const groupsRoot = document.getElementById("groupsRoot");
     const search = document.getElementById("search");
-    const pills = document.getElementById("pills");
-    const stackSelect = document.getElementById("stackFilter");
     const countLabel = document.getElementById("countLabel");
-    const viewToggle = document.getElementById("viewToggle");
+    const statusFilters = document.getElementById("statusFilters");
+    const stackFilters = document.getElementById("stackFilters");
+
+    featuredGrid.innerHTML = FEATURED.map((f) => `
+      <article class="card">
+        <div>
+          <div class="card-top">
+            <h2 class="card-title"><a href="${f.guide}">${f.name}</a></h2>
+            <span class="badge badge-built">featured</span>
+          </div>
+          <p class="card-desc">${f.desc}</p>
+        </div>
+        <div class="card-meta">
+          <span class="tag">${f.stack}</span>
+          <span class="card-actions">
+            <a href="${f.guide}">[guide]</a>
+            <a href="https://github.com/AmarNL/${f.name}">[src]</a>
+          </span>
+        </div>
+      </article>
+    `).join("");
 
     function render() {
       const q = query.trim().toLowerCase();
-      const items = PROJECTS.filter((p) => {
-        if (statusFilter !== "all" && p.status !== statusFilter) return false;
-        if (stackFilter !== "all" && p.lang !== stackFilter) return false;
-        if (!q) return true;
-        return (p.name + " " + p.stack + " " + p.desc).toLowerCase().includes(q);
-      });
+      const showFeatured = statusFilter === "all" && stackFilter === "all" && !q;
+      featuredWrap.style.display = showFeatured ? "block" : "none";
 
-      countLabel.textContent = `${items.length} / ${PROJECTS.length}`;
+      let totalMatched = 0;
+      let html = "";
 
-      if (items.length === 0) {
-        rootEl.innerHTML = `<div class="panel">No matching projects. Clear the filter to show all ${PROJECTS.length}.</div>`;
-        return;
-      }
+      for (const group of GROUPS) {
+        const matched = group.items.filter((p) => {
+          if (statusFilter !== "all" && p.status !== statusFilter) return false;
+          if (stackFilter !== "all" && p.lang !== stackFilter) return false;
+          if (!q) return true;
+          return (p.name + " " + p.stack + " " + p.desc).toLowerCase().includes(q);
+        });
+        if (matched.length === 0) continue;
+        totalMatched += matched.length;
 
-      if (viewMode === "table") {
-        rootEl.innerHTML = `
-          <div class="ledger-wrap">
-            <table class="ledger">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Project</th>
-                  <th>Status</th>
-                  <th>Stack</th>
-                  <th>Summary</th>
-                  <th>Links</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${items.map((p, i) => `
-                  <tr>
-                    <td class="idx">[${String(i + 1).padStart(2, "0")}]</td>
-                    <td><a class="proj-name" href="${p.guide}">${p.name}</a></td>
-                    <td><span class="badge ${p.status === "built" ? "badge-built" : "badge-planned"}">${p.status}</span></td>
-                    <td class="tag">${p.stack}</td>
-                    <td style="color:var(--muted);">${p.desc}</td>
-                    <td class="links-cell">
-                      <a href="${p.guide}">[guide]</a>
-                      <a href="https://github.com/AmarNL/${p.name}">[src]</a>
-                    </td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        `;
-      } else {
-        rootEl.innerHTML = `
-          <div class="grid">
-            ${items.map((p) => `
-              <article class="card">
-                <div>
-                  <div class="card-top">
-                    <h2 class="card-title"><a href="${p.guide}">${p.name}</a></h2>
+        html += `
+          <section class="group-block">
+            <div class="group-head">
+              <span>${group.title}</span>
+              <span style="color:var(--muted);">${matched.length}</span>
+            </div>
+            ${matched.map((p) => `
+              <div class="spec-row">
+                <div class="spec-main">
+                  <div class="spec-title-line">
+                    <a class="proj-name" href="${p.guide}">${p.name}</a>
                     <span class="badge ${p.status === "built" ? "badge-built" : "badge-planned"}">${p.status}</span>
+                    <span class="tag">${p.stack}</span>
                   </div>
-                  <p class="card-desc">${p.desc}</p>
+                  <p class="spec-desc">${p.desc}</p>
                 </div>
-                <div class="card-meta">
-                  <span class="tag">${p.stack}</span>
-                  <span class="card-actions">
-                    <a href="${p.guide}">[guide]</a>
-                    <a href="https://github.com/AmarNL/${p.name}">[src]</a>
-                  </span>
+                <div class="spec-right links-cell">
+                  <a href="${p.guide}">[guide]</a>
+                  <a href="https://github.com/AmarNL/${p.name}">[src]</a>
                 </div>
-              </article>
+              </div>
             `).join("")}
-          </div>
+          </section>
         `;
       }
+
+      if (!html) {
+        html = `<div class="panel">No projects match that filter.</div>`;
+      }
+      groupsRoot.innerHTML = html;
+      countLabel.textContent = `${totalMatched} / 29`;
     }
 
-    pills.addEventListener("click", (e) => {
-      const btn = e.target.closest(".pill");
-      if (!btn || !btn.dataset.filter) return;
-      statusFilter = btn.dataset.filter;
-      pills.querySelectorAll(".pill").forEach((b) => b.classList.toggle("active", b === btn));
+    statusFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".side-btn");
+      if (!btn) return;
+      statusFilter = btn.dataset.status;
+      statusFilters.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
       render();
     });
 
-    viewToggle.addEventListener("click", () => {
-      viewMode = viewMode === "table" ? "grid" : "table";
-      viewToggle.textContent = viewMode === "table" ? "view: grid" : "view: table";
+    stackFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest(".side-btn");
+      if (!btn) return;
+      stackFilter = btn.dataset.stack;
+      stackFilters.querySelectorAll(".side-btn").forEach((b) => b.classList.toggle("active", b === btn));
       render();
     });
 
-    stackSelect.addEventListener("change", (e) => { stackFilter = e.target.value; render(); });
     search.addEventListener("input", (e) => { query = e.target.value; render(); });
     render();
   </script>
