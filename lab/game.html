@@ -9,11 +9,24 @@
     .lab-stage {
       position: relative;
       width: 100%;
-      height: 540px;
+      height: calc(100vh - 170px);
+      min-height: 540px;
       border: 1px solid var(--border-strong);
       background: var(--code-bg);
       margin-bottom: 18px;
       overflow: hidden;
+    }
+    .lab-stage:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      margin: 0;
+    }
+    .fs-corner-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
     }
     #gameCanvas {
       width: 100%;
@@ -64,15 +77,18 @@
       <p>Move with <strong>WASD / Arrows</strong>, aim with <strong>Mouse</strong> (or toggle Auto-Fire), press <strong>Space</strong> to Phase-Dash, and <strong>E</strong> to detonate a Gravity Implosion Bomb. Survive escalating waves and Dreadnought Bosses every 5 waves.</p>
       <div class="btn-row">
         <a class="btn" href="./index.html">[&lt;- back to lab]</a>
+        <a class="btn" href="../games/index.html">[&lt;- games arcade]</a>
         <button class="btn btn-primary" type="button" id="btnStart">[start / restart game]</button>
+        <button class="btn" type="button" id="btnFs">[fullscreen (F)]</button>
         <button class="btn" type="button" id="btnAuto">[auto-fire: off]</button>
         <button class="btn btn-primary" type="button" id="btnSfx">[sfx synth: on]</button>
         <button class="btn" type="button" id="btnDiff">[mode: normal]</button>
       </div>
     </section>
 
-    <div class="lab-stage">
+    <div class="lab-stage" id="gameStage">
       <canvas id="gameCanvas"></canvas>
+      <button class="btn fs-corner-btn" type="button" id="btnFsCorner">[fullscreen]</button>
       <div class="lab-hud">
         SCORE: <strong id="hudScore">0</strong> | BEST: <strong id="hudBest">0</strong> | WAVE: <strong id="hudWave">1</strong><br>
         HP: <strong id="hudHp">5/5</strong> | BOMBS [E]: <strong id="hudBombs">2</strong> | DASH [SPACE]: <strong id="hudDash">READY</strong><br>
@@ -289,6 +305,24 @@
 
       document.getElementById("btnStart").addEventListener("click", resetGame);
       document.getElementById("ovBtn").addEventListener("click", resetGame);
+      const stageEl = document.getElementById("gameStage");
+      const btnFs = document.getElementById("btnFs");
+      const btnFsCorner = document.getElementById("btnFsCorner");
+      function toggleFs() {
+        if (!document.fullscreenElement) stageEl.requestFullscreen && stageEl.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
+      }
+      btnFs.addEventListener("click", toggleFs);
+      btnFsCorner.addEventListener("click", toggleFs);
+      document.addEventListener("fullscreenchange", () => {
+        const active = !!document.fullscreenElement;
+        btnFs.textContent = active ? "[exit fullscreen (F)]" : "[fullscreen (F)]";
+        btnFsCorner.textContent = active ? "[exit fullscreen]" : "[fullscreen]";
+        setTimeout(resize, 60);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey) toggleFs();
+      });
       document.getElementById("btnAuto").addEventListener("click", (e) => {
         autoFire = !autoFire;
         e.target.textContent = autoFire ? "[auto-fire: on]" : "[auto-fire: off]";

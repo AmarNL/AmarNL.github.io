@@ -9,17 +9,33 @@
     .game-stage {
       position: relative;
       width: 100%;
-      height: 520px;
+      height: calc(100vh - 170px);
+      min-height: 520px;
       border: 1px solid var(--border-strong);
       background: var(--code-bg);
       margin-bottom: 18px;
       overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .game-stage:fullscreen {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      margin: 0;
     }
     #bomberCanvas {
-      width: 100%;
-      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 15 / 11;
       display: block;
-      object-fit: contain;
+    }
+    .fs-corner-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 5;
     }
     .game-hud {
       position: absolute;
@@ -64,12 +80,14 @@
       <div class="btn-row">
         <a class="btn" href="./index.html">[&lt;- back to games]</a>
         <button class="btn btn-primary" type="button" id="btnStart">[new game]</button>
+        <button class="btn" type="button" id="btnFs">[fullscreen (F)]</button>
         <button class="btn btn-primary" type="button" id="btnSfx">[sfx: on]</button>
       </div>
     </section>
 
-    <div class="game-stage">
+    <div class="game-stage" id="gameStage">
       <canvas id="bomberCanvas"></canvas>
+      <button class="btn fs-corner-btn" type="button" id="btnFsCorner">[fullscreen]</button>
       <div class="game-hud">
         STAGE: <strong id="hudStage">1</strong> | SCORE: <strong id="hudScore">0</strong> | BEST: <strong id="hudBest">0</strong><br>
         BOMBS: <strong id="hudBombs">1</strong> | RANGE: <strong id="hudRange">2</strong> | ENEMIES: <strong id="hudEn">0</strong>
@@ -242,6 +260,23 @@
 
       document.getElementById("btnStart").addEventListener("click", startGame);
       document.getElementById("ovBtn").addEventListener("click", startGame);
+      const stageEl = document.getElementById("gameStage");
+      const btnFs = document.getElementById("btnFs");
+      const btnFsCorner = document.getElementById("btnFsCorner");
+      function toggleFs() {
+        if (!document.fullscreenElement) stageEl.requestFullscreen && stageEl.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
+      }
+      btnFs.addEventListener("click", toggleFs);
+      btnFsCorner.addEventListener("click", toggleFs);
+      document.addEventListener("fullscreenchange", () => {
+        const active = !!document.fullscreenElement;
+        btnFs.textContent = active ? "[exit fullscreen (F)]" : "[fullscreen (F)]";
+        btnFsCorner.textContent = active ? "[exit fullscreen]" : "[fullscreen]";
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey) toggleFs();
+      });
       document.getElementById("btnSfx").addEventListener("click", (e) => {
         sfxOn = !sfxOn;
         e.target.textContent = sfxOn ? "[sfx: on]" : "[sfx: off]";
