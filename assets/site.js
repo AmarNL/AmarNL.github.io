@@ -1,9 +1,8 @@
 (function () {
   const root = document.documentElement;
-  const VALID_THEMES = ["dark", "light", "terminal", "amber", "sand"];
+  const VALID_THEMES = ["rassam", "dark", "light", "terminal", "amber", "sand"];
   const saved = localStorage.getItem("amarnl-theme");
-  const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-  const initial = VALID_THEMES.includes(saved) ? saved : (prefersLight ? "light" : "dark");
+  const initial = VALID_THEMES.includes(saved) ? saved : "rassam";
   root.setAttribute("data-theme", initial);
 
   window.initSiteShell = function (activeKey, basePath) {
@@ -24,6 +23,7 @@
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
             <select id="themeSelect" class="theme-btn" aria-label="Choose theme">
+              <option value="rassam">theme: rassam.nl</option>
               <option value="dark">theme: nordic-dark</option>
               <option value="light">theme: nordic-light</option>
               <option value="terminal">theme: terminal</option>
@@ -34,7 +34,7 @@
         </div>
       `;
       const sel = document.getElementById("themeSelect");
-      sel.value = root.getAttribute("data-theme") || "dark";
+      sel.value = root.getAttribute("data-theme") || "rassam";
       sel.addEventListener("change", () => {
         const next = sel.value;
         root.setAttribute("data-theme", next);
