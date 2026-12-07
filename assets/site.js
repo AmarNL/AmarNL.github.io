@@ -6,7 +6,7 @@
 
   const VALID_FX = ["extreme", "implosion", "subtle", "off"];
   const savedFx = localStorage.getItem("amarnl-fx");
-  let fxMode = VALID_FX.includes(savedFx) ? savedFx : "extreme";
+  let fxMode = VALID_FX.includes(savedFx) ? savedFx : "subtle";
 
   function applyFxClass() {
     document.body.classList.toggle("fx-off", fxMode === "off");
