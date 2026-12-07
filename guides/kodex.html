@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KODEX Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">C++ • Windows, macOS &amp; Linux • v1.1.0</div>
+        <h1>KODEX (<code>kodexc</code>) — Guide</h1>
+        <p>Zero-dependency domain-specific systems language (<code>.kdx</code>) and compiler built for lossless compression, Galois Field SIMD (<code>GF(2^8)</code>, <code>GF(2^16)</code>), cryptography, and bit-exact deterministic systems.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/KODEX" target="_blank" rel="noopener noreferrer">[open github repo ↗]</a>
+          <a class="btn" href="./index.html">[&lt;- all guides]</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Why KODEX Was Built</h2>
+      <ul>
+        <li><strong>Single-Source Reversible Transforms:</strong> Eliminates encoder/decoder drift by expressing invertible compression and coding transforms once.</li>
+        <li><strong>Cross-Platform Galois Field SIMD:</strong> Targets Windows x64, SysV Linux/macOS x64, Apple Silicon ARM64, and Linux ARM64 without maintaining separate hand-written Assembly backends.</li>
+        <li><strong>Bit-Exact Determinism:</strong> Designed for lockstep simulations, lossless codecs, and deterministic probability models without floating-point drift across CPUs.</li>
+      </ul>
+
+      <h3>Clone &amp; Build</h3>
+      <pre><code>git clone https://github.com/AmarNL/KODEX.git
+cd KODEX
+# Windows (PowerShell):
+.\build.ps1
+# macOS / Linux:
+./build.sh</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>
