@@ -25,7 +25,7 @@
               </div>
             </div>
           </div>
-          <p class="side-bio">In IT since 1999 (10BASE2 coax, Token Ring, NetWare &amp; NT 3.5). Building local-first open-source tools across Windows, macOS, Linux, Android &amp; iOS.</p>
+          <p class="side-bio" id="sideBio">In IT since 1999 (10BASE2 coax, Token Ring, NetWare &amp; NT 3.5). Building local-first open-source tools across Windows, macOS, Linux, Android &amp; iOS.</p>
         </section>
 
         <section class="side-box">
@@ -278,6 +278,27 @@
 
     search.addEventListener("input", (e) => { query = e.target.value; render(); });
     render();
+
+    (function () {
+      const bioEl = document.getElementById("sideBio");
+      if (!bioEl) return;
+      const bios = [
+        "In IT since 1999 (10BASE2 coax, Token Ring, NetWare & NT 3.5). Building local-first open-source tools across Windows, macOS, Linux, Android & iOS.",
+        "25+ years hands-on across systems, firewalls, Active Directory, VDI & endpoints — shipping zero-cloud, MIT-licensed utilities.",
+        "From x86-64 NASM assembly & PE/UEFI inspection to Swift, C#, C++ & Python desktop tools that stay on your own hardware.",
+        "Defensive security, firmware triage, encrypted local sync & homelab diagnostics — minimal dependencies, inspectable source code.",
+        "Pairing classic systems engineering from The Hague with interactive WebGL2 shaders, physics sims & retro arcade games."
+      ];
+      let idx = 0;
+      setInterval(() => {
+        bioEl.classList.add("fading");
+        setTimeout(() => {
+          idx = (idx + 1) % bios.length;
+          bioEl.textContent = bios[idx];
+          bioEl.classList.remove("fading");
+        }, 650);
+      }, 30000);
+    })();
   </script>
 </body>
 </html>
