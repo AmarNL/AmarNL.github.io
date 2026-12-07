@@ -5,6 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>App Guides — AmarNL</title>
   <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .guides-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .guide-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .guide-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .guide-card.hidden { display: none; }
+    .guide-card h3 { margin: 6px 0 8px; font-size: 16px; }
+    .guide-card p { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+  </style>
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
@@ -16,44 +40,209 @@
         <div class="eyebrow">Documentation &amp; Usage</div>
         <h1>App Guides &amp; Manuals</h1>
         <p>Installation, CLI usage, and quick-start guides for all 15 built projects, plus the roadmap for planned tools.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL?tab=repositories" target="_blank" rel="noopener noreferrer">[all repos on github ↗]</a>
+          <a class="btn" href="../index.html">[&lt;- project index]</a>
+        </div>
       </section>
     </div>
 
     <section class="panel">
       <h2>Built &amp; Working Apps (15)</h2>
-      <table>
-        <thead>
-          <tr><th>App</th><th>Platform / Stack</th><th>Summary</th><th>Guide</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>Rezmith</strong></td><td>macOS (Swift)</td><td>Windows PE/RES/RC resource editor, compiler &amp; decompiler</td><td><a href="./rezmith.html">Read Guide →</a></td></tr>
-          <tr><td><strong>SideGrip &amp; SideGrip-X</strong></td><td>macOS (Swift) / Win &amp; Linux (C#)</td><td>Evoluent VerticalMouse button remapper</td><td><a href="./sidegrip.html">Read Guide →</a></td></tr>
-          <tr><td><strong>CryptSync-Local</strong></td><td>Win / macOS / Linux (C++)</td><td>Local encrypted mirror folder sync</td><td><a href="./cryptsync-local.html">Read Guide →</a></td></tr>
-          <tr><td><strong>KeeForge-X</strong></td><td>Win / Linux (C#)</td><td>KeePass vault password manager</td><td><a href="./keeforge-x.html">Read Guide →</a></td></tr>
-          <tr><td><strong>LenovoBiosGui</strong></td><td>Windows (C# / PowerShell)</td><td>Inspect &amp; safely edit Lenovo BIOS via <code>root\wmi</code></td><td><a href="./lenovobiosgui.html">Read Guide →</a></td></tr>
-          <tr><td><strong>LidClose-Control</strong></td><td>Windows (Batch)</td><td>Toggle lid-close sleep &amp; idle timeout via <code>powercfg</code></td><td><a href="./lidclose-control.html">Read Guide →</a></td></tr>
-          <tr><td><strong>HashForge</strong></td><td>Cross-platform (Python)</td><td>SHA-256/512 checksums &amp; NAS bit-rot verification</td><td><a href="./hashforge.html">Read Guide →</a></td></tr>
-          <tr><td><strong>EnvGuard</strong></td><td>Cross-platform (Python)</td><td>Pre-push secret, <code>.env</code> &amp; large-file scanner</td><td><a href="./envguard.html">Read Guide →</a></td></tr>
-          <tr><td><strong>WakeDeck</strong></td><td>Cross-platform (Python)</td><td>Wake-on-LAN &amp; parallel TCP host reachability</td><td><a href="./wakedeck.html">Read Guide →</a></td></tr>
-          <tr><td><strong>RetroBench</strong></td><td>Cross-platform (Python)</td><td>1999-style system card &amp; CPU/RAM/disk benchmark</td><td><a href="./retrobench.html">Read Guide →</a></td></tr>
-          <tr><td><strong>hex-dump, magic-check, win-sysinfo, xor-crypt</strong></td><td>Win / macOS / Linux (x86-64 NASM)</td><td>Zero-dependency assembly utilities</td><td><a href="./nasm-tools.html">Read Guide →</a></td></tr>
-        </tbody>
-      </table>
+      <div class="search-strip" style="margin-top:12px;">
+        <span class="prompt-prefix">&gt;</span>
+        <input id="guideSearch" class="search" type="search" placeholder="Filter guides by app name, OS, or language..." aria-label="Search guides" />
+        <span id="guideCount" class="count-label">11 / 11</span>
+      </div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-primary" type="button" data-plat="all">[all]</button>
+        <button class="btn" type="button" data-plat="macos">[macOS]</button>
+        <button class="btn" type="button" data-plat="win">[Windows]</button>
+        <button class="btn" type="button" data-plat="cross">[Cross-OS]</button>
+        <button class="btn" type="button" data-plat="nasm">[x86-64 NASM]</button>
+      </div>
+
+      <div class="guides-grid" id="guidesGrid">
+        <article class="guide-card" data-plat="macos">
+          <div>
+            <div class="eyebrow">Swift • macOS</div>
+            <h3>Rezmith</h3>
+            <p>Windows PE/RES/RC resource editor, compiler &amp; decompiler for macOS.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./rezmith.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/Rezmith" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="macos win cross">
+          <div>
+            <div class="eyebrow">Swift / C# • macOS / Win / Linux</div>
+            <h3>SideGrip &amp; SideGrip-X</h3>
+            <p>Evoluent VerticalMouse button remapper for macOS, Windows &amp; Linux.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./sidegrip.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/SideGrip" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="cross macos win">
+          <div>
+            <div class="eyebrow">C++ • Win / macOS / Linux</div>
+            <h3>CryptSync-Local</h3>
+            <p>Local encrypted mirror folder sync with zero cloud dependency.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./cryptsync-local.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/CryptSync-Local" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="win cross">
+          <div>
+            <div class="eyebrow">C# • Win / Linux</div>
+            <h3>KeeForge-X</h3>
+            <p>Simple KeePass vault password manager for Windows and Linux.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./keeforge-x.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/KeeForge-X" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="win">
+          <div>
+            <div class="eyebrow">C# / PowerShell • Windows</div>
+            <h3>LenovoBiosGui</h3>
+            <p>Inspect &amp; safely edit Lenovo BIOS/UEFI settings via <code>root\wmi</code>.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./lenovobiosgui.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/LenovoBiosGui" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="win">
+          <div>
+            <div class="eyebrow">Batch • Windows</div>
+            <h3>LidClose-Control</h3>
+            <p>Toggle laptop lid-close sleep &amp; idle timeout via <code>powercfg</code>.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./lidclose-control.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/LidClose-Control" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="cross">
+          <div>
+            <div class="eyebrow">Python • Cross-Platform</div>
+            <h3>HashForge</h3>
+            <p>SHA-256/512 checksums &amp; NAS backup bit-rot verification.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./hashforge.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/HashForge" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="cross">
+          <div>
+            <div class="eyebrow">Python • Cross-Platform</div>
+            <h3>EnvGuard</h3>
+            <p>Pre-push secret, <code>.env</code>, private key &amp; large-file scanner.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./envguard.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/EnvGuard" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="cross">
+          <div>
+            <div class="eyebrow">Python • Cross-Platform</div>
+            <h3>WakeDeck</h3>
+            <p>Wake-on-LAN &amp; parallel TCP host reachability CLI.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./wakedeck.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/WakeDeck" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="cross">
+          <div>
+            <div class="eyebrow">Python • Cross-Platform</div>
+            <h3>RetroBench</h3>
+            <p>1999-style system info card &amp; quick CPU/RAM/disk benchmark.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./retrobench.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/RetroBench" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="guide-card" data-plat="nasm cross win">
+          <div>
+            <div class="eyebrow">x86-64 NASM • 4 Utilities</div>
+            <h3>hex-dump, magic-check, win-sysinfo, xor-crypt</h3>
+            <p>Zero-dependency x86-64 NASM assembly CLI &amp; Win32 utilities.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./nasm-tools.html">[read guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/hex-dump" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="panel" id="planned">
       <h2>Planned Scaffolds (14)</h2>
       <p>Each repository below has an early scaffold (<code>README.md</code>, <code>ROADMAP.md</code>, <code>LICENSE</code>, starter stub) ready for development:</p>
-      <ul>
-        <li><strong>Security &amp; Privacy (8):</strong> See the <a href="../security/index.html" style="color:var(--accent-text);">Security &amp; Privacy page</a> (<code>FirmScope</code>, <code>UEFI-Diff</code>, <code>NetWatch-Local</code>, <code>PersistScan</code>, <code>PcapLens</code>, <code>VaultDrop</code>, <code>MetaStrip</code>, <code>SealBox</code>).</li>
-        <li><strong>SysAdmin, Mobile &amp; Creative (6):</strong> <a href="https://github.com/AmarNL/MacTool-X">MacTool-X</a>, <a href="https://github.com/AmarNL/ClipVault">ClipVault</a>, <a href="https://github.com/AmarNL/HomePing">HomePing</a>, <a href="https://github.com/AmarNL/DeskPulse">DeskPulse</a>, <a href="https://github.com/AmarNL/PixelForge-Icon">PixelForge-Icon</a>, <a href="https://github.com/AmarNL/TerminalDJ">TerminalDJ</a>.</li>
-      </ul>
+      <div class="btn-row" style="margin-top:10px;">
+        <a class="btn btn-primary" href="../security/index.html">[8 security &amp; privacy scaffolds -&gt;]</a>
+        <a class="btn" href="https://github.com/AmarNL/MacTool-X" target="_blank" rel="noopener noreferrer">MacTool-X ↗</a>
+        <a class="btn" href="https://github.com/AmarNL/ClipVault" target="_blank" rel="noopener noreferrer">ClipVault ↗</a>
+        <a class="btn" href="https://github.com/AmarNL/HomePing" target="_blank" rel="noopener noreferrer">HomePing ↗</a>
+        <a class="btn" href="https://github.com/AmarNL/DeskPulse" target="_blank" rel="noopener noreferrer">DeskPulse ↗</a>
+        <a class="btn" href="https://github.com/AmarNL/PixelForge-Icon" target="_blank" rel="noopener noreferrer">PixelForge-Icon ↗</a>
+        <a class="btn" href="https://github.com/AmarNL/TerminalDJ" target="_blank" rel="noopener noreferrer">TerminalDJ ↗</a>
+      </div>
     </section>
 
     <footer id="siteFooter"></footer>
   </main>
 
   <script src="../assets/site.js"></script>
-  <script>initSiteShell("guides", "..");</script>
+  <script>
+    initSiteShell("guides", "..");
+    (function () {
+      const search = document.getElementById("guideSearch");
+      const count = document.getElementById("guideCount");
+      const cards = Array.from(document.querySelectorAll("#guidesGrid .guide-card"));
+      let plat = "all", q = "";
+      function apply() {
+        let shown = 0;
+        cards.forEach((c) => {
+          const okPlat = plat === "all" || (c.dataset.plat || "").includes(plat);
+          const okQ = !q || c.textContent.toLowerCase().includes(q);
+          const vis = okPlat && okQ;
+          c.classList.toggle("hidden", !vis);
+          if (vis) shown++;
+        });
+        count.textContent = shown + " / " + cards.length;
+      }
+      document.querySelectorAll("[data-plat]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-plat]").forEach((x) => x.classList.remove("btn-primary"));
+          b.classList.add("btn-primary");
+          plat = b.dataset.plat;
+          apply();
+        });
+      });
+      search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); apply(); });
+    })();
+  </script>
 </body>
 </html>

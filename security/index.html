@@ -5,6 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Security &amp; Privacy Roadmap — AmarNL</title>
   <link rel="stylesheet" href="../assets/site.css" />
+  <style>
+    .sec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .sec-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .sec-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .sec-card h3 { margin: 6px 0 8px; font-size: 16px; }
+    .sec-card p { font-size: 13px; color: var(--muted); margin: 0 0 12px; line-height: 1.5; }
+  </style>
 </head>
 <body>
   <canvas id="bg-canvas"></canvas>
@@ -16,62 +39,153 @@
         <div class="eyebrow">Defensive Security • Firmware • Privacy</div>
         <h1>Security &amp; Privacy Tools</h1>
         <p>Authorized defensive security, firmware/BIOS auditing, and local-first privacy tools — built for engineers, sysadmins, and researchers working on their own hardware and networks.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL?tab=repositories" target="_blank" rel="noopener noreferrer">[github repositories ↗]</a>
+          <a class="btn" href="../guides/index.html">[app guides]</a>
+        </div>
       </section>
     </div>
 
     <section class="panel">
       <h2>Already Built (Security &amp; Integrity)</h2>
-      <table>
-        <thead>
-          <tr><th>Tool</th><th>Purpose</th><th>Links</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>HashForge</strong></td>
-            <td>SHA-256/512 file hashing &amp; recursive NAS backup bit-rot verification</td>
-            <td><a href="../guides/hashforge.html">Guide</a> • <a href="https://github.com/AmarNL/HashForge">Repo</a></td>
-          </tr>
-          <tr>
-            <td><strong>EnvGuard</strong></td>
-            <td>Pre-push secret, <code>.env</code>, private key &amp; oversized-binary scanner</td>
-            <td><a href="../guides/envguard.html">Guide</a> • <a href="https://github.com/AmarNL/EnvGuard">Repo</a></td>
-          </tr>
-          <tr>
-            <td><strong>CryptSync-Local</strong></td>
-            <td>Local encrypted folder mirror sync across Windows, macOS &amp; Linux</td>
-            <td><a href="../guides/cryptsync-local.html">Guide</a> • <a href="https://github.com/AmarNL/CryptSync-Local">Repo</a></td>
-          </tr>
-          <tr>
-            <td><strong>KeeForge-X</strong></td>
-            <td>KeePass vault password manager for Windows &amp; Linux</td>
-            <td><a href="../guides/keeforge-x.html">Guide</a> • <a href="https://github.com/AmarNL/KeeForge-X">Repo</a></td>
-          </tr>
-          <tr>
-            <td><strong>magic-check / xor-crypt</strong></td>
-            <td>Dependency-free x86-64 NASM binary header detector &amp; XOR file utility</td>
-            <td><a href="../guides/nasm-tools.html">Guide</a> • <a href="https://github.com/AmarNL/magic-check">Repo</a></td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="sec-grid">
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">BUILT • INTEGRITY</div>
+            <h3>HashForge</h3>
+            <p>SHA-256/512 file hashing &amp; recursive NAS backup bit-rot verification.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../guides/hashforge.html">[guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/HashForge" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">BUILT • DEVSECOPS</div>
+            <h3>EnvGuard</h3>
+            <p>Pre-push secret, <code>.env</code>, private key &amp; oversized-binary scanner.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../guides/envguard.html">[guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/EnvGuard" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">BUILT • ENCRYPTION</div>
+            <h3>CryptSync-Local</h3>
+            <p>Local encrypted folder mirror sync across Windows, macOS &amp; Linux.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../guides/cryptsync-local.html">[guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/CryptSync-Local" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">BUILT • SECRETS</div>
+            <h3>KeeForge-X</h3>
+            <p>KeePass vault password manager for Windows &amp; Linux.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../guides/keeforge-x.html">[guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/KeeForge-X" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">BUILT • X86-64 NASM</div>
+            <h3>magic-check / xor-crypt</h3>
+            <p>Dependency-free x86-64 NASM binary header detector &amp; XOR file utility.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="../guides/nasm-tools.html">[guide]</a>
+            <a class="btn" href="https://github.com/AmarNL/magic-check" target="_blank" rel="noopener noreferrer">[github ↗]</a>
+          </div>
+        </article>
+      </div>
     </section>
 
     <section class="panel">
-      <h2>Planned Security &amp; Privacy Scaffolds</h2>
-      <table>
-        <thead>
-          <tr><th>Project</th><th>Planned Scope</th><th>Repo</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>FirmScope</strong></td><td>Firmware triage dashboard (extraction, secret scan &amp; ELF hardening report)</td><td><a href="https://github.com/AmarNL/FirmScope">GitHub →</a></td></tr>
-          <tr><td><strong>UEFI-Diff</strong></td><td>Diff BIOS/UEFI images for changed DXE drivers, NVRAM &amp; security flags</td><td><a href="https://github.com/AmarNL/UEFI-Diff">GitHub →</a></td></tr>
-          <tr><td><strong>NetWatch-Local</strong></td><td>Homelab LAN drift watcher for new MACs &amp; unexpected open ports</td><td><a href="https://github.com/AmarNL/NetWatch-Local">GitHub →</a></td></tr>
-          <tr><td><strong>PersistScan</strong></td><td>Cross-platform startup &amp; persistence auditor with YARA support</td><td><a href="https://github.com/AmarNL/PersistScan">GitHub →</a></td></tr>
-          <tr><td><strong>PcapLens</strong></td><td>Focused IoT/network <code>.pcapng</code> triage (HTTP, DNS, MQTT/UPnP, TLS)</td><td><a href="https://github.com/AmarNL/PcapLens">GitHub →</a></td></tr>
-          <tr><td><strong>VaultDrop</strong></td><td>Zero-cloud encrypted LAN file sharing with one-time PIN/QR links</td><td><a href="https://github.com/AmarNL/VaultDrop">GitHub →</a></td></tr>
-          <tr><td><strong>MetaStrip</strong></td><td>EXIF, PDF &amp; Office metadata privacy scrubber before sharing</td><td><a href="https://github.com/AmarNL/MetaStrip">GitHub →</a></td></tr>
-          <tr><td><strong>SealBox</strong></td><td>Encrypted archive &amp; folder sealer for USB drives and offline backups</td><td><a href="https://github.com/AmarNL/SealBox">GitHub →</a></td></tr>
-        </tbody>
-      </table>
+      <h2>Planned Security &amp; Privacy Scaffolds (8)</h2>
+      <div class="sec-grid">
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • FIRMWARE</div>
+            <h3>FirmScope</h3>
+            <p>Firmware triage dashboard (extraction, secret scan &amp; ELF hardening report).</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/FirmScope" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • BIOS / UEFI</div>
+            <h3>UEFI-Diff</h3>
+            <p>Diff BIOS/UEFI images for changed DXE drivers, NVRAM &amp; security flags.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/UEFI-Diff" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • NETWORK</div>
+            <h3>NetWatch-Local</h3>
+            <p>Homelab LAN drift watcher for new MACs &amp; unexpected open ports.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/NetWatch-Local" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • ENDPOINT</div>
+            <h3>PersistScan</h3>
+            <p>Cross-platform startup &amp; persistence auditor with YARA support.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/PersistScan" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • PCAP</div>
+            <h3>PcapLens</h3>
+            <p>Focused IoT/network <code>.pcapng</code> triage (HTTP, DNS, MQTT/UPnP, TLS).</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/PcapLens" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • LAN SHARE</div>
+            <h3>VaultDrop</h3>
+            <p>Zero-cloud encrypted LAN file sharing with one-time PIN/QR links.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/VaultDrop" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • PRIVACY</div>
+            <h3>MetaStrip</h3>
+            <p>EXIF, PDF &amp; Office metadata privacy scrubber before sharing.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/MetaStrip" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+
+        <article class="sec-card">
+          <div>
+            <div class="eyebrow">PLANNED • ARCHIVE</div>
+            <h3>SealBox</h3>
+            <p>Encrypted archive &amp; folder sealer for USB drives and offline backups.</p>
+          </div>
+          <a class="btn" href="https://github.com/AmarNL/SealBox" target="_blank" rel="noopener noreferrer">[github scaffold ↗]</a>
+        </article>
+      </div>
     </section>
 
     <footer id="siteFooter"></footer>

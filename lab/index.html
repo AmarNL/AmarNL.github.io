@@ -77,6 +77,28 @@
     </section>
 
     <section class="panel">
+      <h2>Featured Spotlight</h2>
+      <div class="spotlight-grid">
+        <article class="spotlight-card">
+          <div>
+            <div class="eyebrow">SPOTLIGHT // GPU RAYMARCHING + AUDIO</div>
+            <h3 style="margin:6px 0;">SDF Raymarcher &amp; FFT Synth</h3>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Real-time 4D Mandelbulb, Menger lattice &amp; Liquid CSG with soft shadows, AO, and live WebAudio FFT modulation.</p>
+          </div>
+          <a class="btn btn-primary" href="./raymarcher.html">[open raymarcher -&gt;]</a>
+        </article>
+        <article class="spotlight-card">
+          <div>
+            <div class="eyebrow">SPOTLIGHT // CEL-SHADED RIG</div>
+            <h3 style="margin:6px 0;">Anime &amp; Cartoon Action Studio</h3>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 12px;">Sprints, katana smear slashes, ki beams, backflips &amp; dances with Verlet scarf physics and manga FX toggles.</p>
+          </div>
+          <a class="btn btn-primary" href="./anime.html">[open anime studio -&gt;]</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>Experiments Directory (01–07)</h2>
       <div class="filter-bar" role="group" aria-label="Filter experiments">
         <button class="btn btn-primary" type="button" data-filter="all">[all labs (7)]</button>
@@ -187,30 +209,32 @@
     </section>
 
     <section class="panel">
-      <h2>Background HUD &amp; Widget Guide</h2>
-      <table>
-        <thead>
-          <tr><th>Control</th><th>Action</th></tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong><code>GYRO // 4D</code> (Bottom-Right SVG)</strong></td>
-            <td><strong>Drag</strong> anywhere on screen to steer the 4D Tesseract &amp; 3D camera tilt. <strong>Click</strong> to toggle 2.2× spin overdrive.</td>
-          </tr>
-          <tr>
-            <td><strong><code>WAVE // 1.0x</code> (Bottom-Right SVG)</strong></td>
-            <td><strong>Drag vertically</strong> to scale the 3D floor/ceiling wave amplitude (0.3× to 2.4×). <strong>Click</strong> to fire a triple-ring shockwave.</td>
-          </tr>
-          <tr>
-            <td><strong><code>fx: implosion</code></strong></td>
-            <td>Spawns a 3D wireframe sphere bouncing off the viewport edges, growing larger every second, then <strong>imploding at 5.0s</strong> into a shockwave &amp; particle burst.</td>
-          </tr>
-          <tr>
-            <td><strong>Empty Space / <code>bg: only</code></strong></td>
-            <td>Click empty space to launch a 3D ripple; click <code>bg: only</code> in the top bar for full-screen background inspection.</td>
-          </tr>
-        </tbody>
-      </table>
+      <details>
+        <summary style="cursor:pointer;font-family:var(--mono);font-weight:700;color:var(--accent-text);">Background HUD &amp; Widget Guide (click to expand)</summary>
+        <table style="margin-top:12px;">
+          <thead>
+            <tr><th>Control</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>GYRO // 4D</code> (Bottom-Right SVG)</strong></td>
+              <td><strong>Drag</strong> anywhere on screen to steer the 4D Tesseract &amp; 3D camera tilt. <strong>Click</strong> to toggle 2.2× spin overdrive.</td>
+            </tr>
+            <tr>
+              <td><strong><code>WAVE // 1.0x</code> (Bottom-Right SVG)</strong></td>
+              <td><strong>Drag vertically</strong> to scale the 3D floor/ceiling wave amplitude (0.3× to 2.4×). <strong>Click</strong> to fire a triple-ring shockwave.</td>
+            </tr>
+            <tr>
+              <td><strong><code>fx: implosion</code></strong></td>
+              <td>Spawns a 3D wireframe sphere bouncing off the viewport edges, growing larger every second, then <strong>imploding at 5.0s</strong> into a shockwave &amp; particle burst.</td>
+            </tr>
+            <tr>
+              <td><strong>Empty Space / <code>bg: only</code></strong></td>
+              <td>Click empty space to launch a 3D ripple; click <code>bg: only</code> in the top bar for full-screen background inspection.</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
     </section>
 
     <footer id="siteFooter"></footer>

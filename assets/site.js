@@ -33,6 +33,12 @@
             <a class="nav-link ${activeKey === "games" ? "active" : ""}" href="${base}/games/index.html">games</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
+          </nav>
+          <div class="nav-utils">
+            <a class="theme-btn gh-top-btn" href="https://github.com/AmarNL" target="_blank" rel="noopener noreferrer" title="Open AmarNL on GitHub">
+              <svg class="ico ico-fill" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.88-.84-1.11-.84-1.11-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.78.83 2.21.63.07-.49.26-.83.48-1.02-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.78a7.2 7.2 0 0 1 3.8 0c1.44-.98 2.08-.78 2.08-.78.41 1.04.15 1.81.07 2 .48.53.78 1.21.78 2.03 0 2.9-1.76 3.54-3.45 3.73.27.23.51.7.51 1.41v2.09c0 .2.14.43.52.36A7.5 7.5 0 0 0 8 .5Z"/></svg>
+              <span>github</span>
+            </a>
             <select id="fxSelect" class="theme-btn" aria-label="3D Effects">
               <option value="extreme">fx: extreme</option>
               <option value="implosion">fx: implosion</option>
@@ -48,7 +54,7 @@
               <option value="amber">theme: amber-1999</option>
               <option value="sand">theme: warm-sand</option>
             </select>
-          </nav>
+          </div>
         </div>
       `;
 
