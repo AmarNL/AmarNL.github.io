@@ -301,17 +301,28 @@ body.fx-off .bg-hud {
 }
 
 .theme-btn {
-  margin-left: 6px;
-  padding: 5px 10px;
+  margin-left: 4px;
+  padding: 6px 10px;
   font-family: var(--mono);
   font-size: 0.78rem;
-  background: var(--surface-2);
+  background: var(--code-bg);
   color: var(--text);
   border: 1px solid var(--border);
   cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
 }
 
-.theme-btn:hover { border-color: var(--border-strong); }
+.theme-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  box-shadow: 2px 2px 0 var(--border-strong);
+  transform: translate(-1px, -1px);
+}
+
+.theme-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
 
 /* Layout */
 .container {
@@ -531,31 +542,52 @@ body.fx-off .bg-hud {
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
-  padding: 7px 13px;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
   font-family: var(--mono);
   font-size: 0.8rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   text-decoration: none;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
   cursor: pointer;
-}
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #1b1420;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
 }
 
 .btn:hover {
   border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: 2px 2px 0 var(--border-strong);
+  transform: translate(-1px, -1px);
+}
+
+.btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: color-mix(in srgb, var(--accent) 14%, var(--code-bg));
+  border-color: var(--accent);
+  border-left: 3px solid var(--accent);
+  color: var(--accent-text);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--code-bg));
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 2px 2px 0 var(--accent);
 }
 
 /* Filter Bar */
