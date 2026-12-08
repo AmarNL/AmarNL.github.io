@@ -26,11 +26,8 @@
             <span>amarnl.github.io</span>
           </a>
           <nav class="nav-links" aria-label="Main navigation">
-            <a class="nav-link ${activeKey === "home" ? "active" : ""}" href="${base}/index.html">index</a>
-            <a class="nav-link ${activeKey === "guides" ? "active" : ""}" href="${base}/guides/index.html">guides</a>
+            <a class="nav-link ${activeKey === "home" ? "active" : ""}" href="${base}/index.html">projects</a>
             <a class="nav-link ${activeKey === "security" ? "active" : ""}" href="${base}/security/index.html">security</a>
-            <a class="nav-link ${activeKey === "lab" ? "active" : ""}" href="${base}/lab/index.html">lab</a>
-            <a class="nav-link ${activeKey === "games" ? "active" : ""}" href="${base}/games/index.html">games</a>
             <a class="nav-link ${activeKey === "about" ? "active" : ""}" href="${base}/about/index.html">about</a>
             <a class="nav-link ${activeKey === "contact" ? "active" : ""}" href="${base}/contact/index.html">contact</a>
           </nav>
