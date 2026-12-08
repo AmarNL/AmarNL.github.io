@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeskPulse Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python • Cross-OS • v0.1.0</div>
+        <h1>DeskPulse — Guide</h1>
+        <p>Terminal live/JSON telemetry for CPU, disk, network, host latency &amp; uptime.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/DeskPulse" target="_blank" rel="noopener noreferrer">[open github repo ↗]</a>
+          <a class="btn" href="https://github.com/AmarNL/DeskPulse/releases" target="_blank" rel="noopener noreferrer">[releases ↗]</a>
+          <a class="btn" href="../index.html">[&lt;- all projects]</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Preview Screenshot</h2>
+      <img src="../assets/screenshots/DeskPulse.svg" alt="DeskPulse screenshot" style="width:100%;max-width:760px;border:1px solid var(--border-strong);display:block;margin-top:10px;" />
+    </section>
+
+    <section class="panel">
+      <h2>Usage &amp; Quick Start</h2>
+      <pre><code>git clone https://github.com/AmarNL/DeskPulse.git
+cd DeskPulse
+# One-shot terminal dashboard
+python src/main.py --target 1.1.1.1:443 --target 127.0.0.1:8080
+
+# Live refreshing terminal dashboard (every 2s)
+python src/main.py --live --interval 2 --target 1.1.1.1:443
+
+# JSON snapshot output
+python src/main.py --target 1.1.1.1:443 --json</code></pre>
+      <h3>Run Tests</h3>
+      <pre><code>python -m unittest discover -s tests</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

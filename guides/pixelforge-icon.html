@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelForge-Icon Guide — AmarNL</title>
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <header id="siteHeader"></header>
+
+  <main class="container">
+    <div class="hero-wrap">
+      <section class="hero" id="hero">
+        <div class="eyebrow">Python • Cross-OS • v0.1.0</div>
+        <h1>PixelForge-Icon — Guide</h1>
+        <p>Pure-Python multi-size PNG &amp; Windows .ico app icon generator.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://github.com/AmarNL/PixelForge-Icon" target="_blank" rel="noopener noreferrer">[open github repo ↗]</a>
+          <a class="btn" href="https://github.com/AmarNL/PixelForge-Icon/releases" target="_blank" rel="noopener noreferrer">[releases ↗]</a>
+          <a class="btn" href="../index.html">[&lt;- all projects]</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Preview Screenshot</h2>
+      <img src="../assets/screenshots/PixelForge-Icon.svg" alt="PixelForge-Icon screenshot" style="width:100%;max-width:760px;border:1px solid var(--border-strong);display:block;margin-top:10px;" />
+    </section>
+
+    <section class="panel">
+      <h2>Usage &amp; Quick Start</h2>
+      <pre><code>git clone https://github.com/AmarNL/PixelForge-Icon.git
+cd PixelForge-Icon
+# Generate multi-size PNGs + app.ico procedurally
+python src/main.py --out ./icons_out --sizes 16,32,64,128,256 --accent &quot;#f2b33d&quot;
+
+# Resize an existing PNG into multi-size PNGs + app.ico
+python src/main.py --input logo.png --out ./icons_out</code></pre>
+      <h3>Run Tests</h3>
+      <pre><code>python -m unittest discover -s tests</code></pre>
+    </section>
+
+    <footer id="siteFooter"></footer>
+  </main>
+
+  <script src="../assets/site.js"></script>
+  <script>initSiteShell("guides", "..");</script>
+</body>
+</html>

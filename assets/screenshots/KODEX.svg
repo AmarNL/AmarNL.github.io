@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-label="KODEX terminal preview">
+  <rect width="720" height="260" fill="#140e18"/>
+  <rect x="0.5" y="0.5" width="719" height="259" fill="none" stroke="#4a3959"/>
+  <rect x="1" y="1" width="718" height="34" fill="#2a1f33"/>
+  <line x1="0" y1="35" x2="720" y2="35" stroke="#f2b33d" stroke-width="1"/>
+  <rect x="14" y="13" width="10" height="10" fill="#f2b33d"/>
+  <text x="34" y="23" fill="#f2e9dc" font-family="ui-monospace,Consolas,monospace" font-size="12.5" font-weight="700">KODEX // C++ • Win/macOS/Linux • v1.1.0</text>
+  <text x="20" y="66" fill="#f2b33d" font-family="ui-monospace,Consolas,monospace" font-size="12.5">$ cd KODEX &amp;&amp; .\build.ps1  # or ./build.sh</text><text x="20" y="85" fill="#e6edf3" font-family="ui-monospace,Consolas,monospace" font-size="12.5">[C++ • Win/macOS/Linux • v1.1.0]</text><text x="20" y="104" fill="#e6edf3" font-family="ui-monospace,Consolas,monospace" font-size="12.5">Domain-specific systems language &amp; compiler (kodexc) for compression &amp; GF SIMD.</text>
+</svg>

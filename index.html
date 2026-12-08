@@ -112,61 +112,61 @@
     initSiteShell("home", ".");
 
     const FEATURED = [
-      { name: "KODEX", stack: "C++ • Win/macOS/Linux", desc: "Domain-specific systems language & compiler (kodexc) for lossless compression, Galois Field SIMD & deterministic systems (v1.1.0)." },
-      { name: "Rezmith", stack: "Swift • macOS", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
-      { name: "CryptSync-Local", stack: "C++ • Win/macOS/Linux", desc: "Keeps an encrypted mirror copy of a folder in sync locally with zero cloud dependency (v1.1)." },
-      { name: "KeeForge-X", stack: "C# • Win/Linux", desc: "Simple KeePass vault password manager for Windows and Linux (v0.4.1)." }
+      { name: "KODEX", guide: "./guides/kodex.html", stack: "C++ • Win/macOS/Linux", desc: "Domain-specific systems language & compiler (kodexc) for lossless compression, Galois Field SIMD & deterministic systems (v1.1.0)." },
+      { name: "Rezmith", guide: "./guides/rezmith.html", stack: "Swift • macOS", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
+      { name: "CryptSync-Local", guide: "./guides/cryptsync-local.html", stack: "C++ • Win/macOS/Linux", desc: "Keeps an encrypted mirror copy of a folder in sync locally with zero cloud dependency (v1.1)." },
+      { name: "KeeForge-X", guide: "./guides/keeforge-x.html", stack: "C# • Win/Linux", desc: "Simple KeePass vault password manager for Windows and Linux (v0.4.1)." }
     ];
 
     const GROUPS = [
       {
         title: "Desktop & System Utilities",
         items: [
-          { name: "Rezmith", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
-          { name: "SideGrip", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
-          { name: "SideGrip-X", lang: "C#", stack: "C# • Win/Linux", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
-          { name: "LenovoBiosGui", lang: "C#", stack: "C# / PS • Win", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
-          { name: "LidClose-Control", lang: "Shell", stack: "Batch • Win", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
-          { name: "RetroBench", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
-          { name: "MacTool-X", lang: "Shell", stack: "Shell • macOS", desc: "macOS system tweaks, Homebrew audit, LaunchAgent viewer & DNS toolbox (v0.1.0)." }
+          { name: "Rezmith", guide: "./guides/rezmith.html", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS resource editor, compiler & decompiler for .exe/.dll, .res and .rc files (v1.0.0)." },
+          { name: "SideGrip", guide: "./guides/sidegrip.html", lang: "Swift", stack: "Swift • macOS", desc: "Native macOS app to customize Evoluent VerticalMouse buttons (v3.1)." },
+          { name: "SideGrip-X", guide: "./guides/sidegrip.html", lang: "C#", stack: "C# • Win/Linux", desc: "Cross-platform Evoluent VerticalMouse button remapper (v3.1.0)." },
+          { name: "LenovoBiosGui", guide: "./guides/lenovobiosgui.html", lang: "C#", stack: "C# / PS • Win", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
+          { name: "LidClose-Control", guide: "./guides/lidclose-control.html", lang: "Shell", stack: "Batch • Win", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
+          { name: "RetroBench", guide: "./guides/retrobench.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
+          { name: "MacTool-X", guide: "./guides/mactool-x.html", lang: "Shell", stack: "Shell • macOS", desc: "macOS system tweaks, Homebrew audit, LaunchAgent viewer & DNS toolbox (v0.1.0)." }
         ]
       },
       {
         title: "Security, Encryption & Firmware",
         items: [
-          { name: "KODEX", lang: "C++", stack: "C++ • Win/macOS/Linux", desc: "Domain-specific systems language & compiler (kodexc) for lossless compression, Galois Field SIMD & deterministic systems (v1.1.0)." },
-          { name: "CryptSync-Local", lang: "C++", stack: "C++ • Win/macOS/Linux", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
-          { name: "KeeForge-X", lang: "C#", stack: "C# • Win/Linux", desc: "Simple KeePass vault password manager (v0.4.1)." },
-          { name: "HashForge", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
-          { name: "EnvGuard", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
-          { name: "FirmScope", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Firmware triage CLI: entropy, magic signatures, secret scan & ELF hardening (v0.1.0)." },
-          { name: "UEFI-Diff", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Compare BIOS/UEFI images by 4KB chunk hashes, entropy, GUID/FV & strings (v0.1.0)." },
-          { name: "PersistScan", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Cross-platform startup & persistence auditor with keyword/YARA-lite scan (v0.1.0)." },
-          { name: "PcapLens", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python .pcap / .pcapng parser for IPv4/TCP/UDP/DNS/HTTP/TLS/MQTT (v0.1.0)." },
-          { name: "VaultDrop", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Zero-cloud LAN file-sharing HTTP server with PIN, TTL & download limits (v0.1.0)." },
-          { name: "MetaStrip", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python EXIF/PNG/OOXML metadata privacy scrubber (v0.1.0)." },
-          { name: "SealBox", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "PBKDF2-HMAC-SHA256 + HMAC-authenticated file/folder archive sealer (v0.1.0)." }
+          { name: "KODEX", guide: "./guides/kodex.html", lang: "C++", stack: "C++ • Win/macOS/Linux", desc: "Domain-specific systems language & compiler (kodexc) for lossless compression, Galois Field SIMD & deterministic systems (v1.1.0)." },
+          { name: "CryptSync-Local", guide: "./guides/cryptsync-local.html", lang: "C++", stack: "C++ • Win/macOS/Linux", desc: "Keeps an encrypted copy of a folder in sync locally (v1.1)." },
+          { name: "KeeForge-X", guide: "./guides/keeforge-x.html", lang: "C#", stack: "C# • Win/Linux", desc: "Simple KeePass vault password manager (v0.4.1)." },
+          { name: "HashForge", guide: "./guides/hashforge.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
+          { name: "EnvGuard", guide: "./guides/envguard.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
+          { name: "FirmScope", guide: "./guides/firmscope.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Firmware triage CLI: entropy, magic signatures, secret scan & ELF hardening (v0.1.0)." },
+          { name: "UEFI-Diff", guide: "./guides/uefi-diff.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Compare BIOS/UEFI images by 4KB chunk hashes, entropy, GUID/FV & strings (v0.1.0)." },
+          { name: "PersistScan", guide: "./guides/persistscan.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Cross-platform startup & persistence auditor with keyword/YARA-lite scan (v0.1.0)." },
+          { name: "PcapLens", guide: "./guides/pcaplens.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python .pcap / .pcapng parser for IPv4/TCP/UDP/DNS/HTTP/TLS/MQTT (v0.1.0)." },
+          { name: "VaultDrop", guide: "./guides/vaultdrop.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Zero-cloud LAN file-sharing HTTP server with PIN, TTL & download limits (v0.1.0)." },
+          { name: "MetaStrip", guide: "./guides/metastrip.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python EXIF/PNG/OOXML metadata privacy scrubber (v0.1.0)." },
+          { name: "SealBox", guide: "./guides/sealbox.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "PBKDF2-HMAC-SHA256 + HMAC-authenticated file/folder archive sealer (v0.1.0)." }
         ]
       },
       {
         title: "x86-64 NASM Assembly",
         items: [
-          { name: "hex-dump", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
-          { name: "magic-check", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
-          { name: "win-sysinfo", lang: "NASM", stack: "x86-64 NASM • Win", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
-          { name: "xor-crypt", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." }
+          { name: "hex-dump", guide: "./guides/nasm-tools.html", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM 16-byte hex + ASCII file dumper." },
+          { name: "magic-check", guide: "./guides/nasm-tools.html", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM binary header detector (ELF, PE, Mach-O, ZIP)." },
+          { name: "win-sysinfo", guide: "./guides/nasm-tools.html", lang: "NASM", stack: "x86-64 NASM • Win", desc: "Minimal ~2.5 KB Windows x64 NASM GUI popup displaying host name via Win32 APIs." },
+          { name: "xor-crypt", guide: "./guides/nasm-tools.html", lang: "NASM", stack: "x86-64 NASM • Win/macOS/Linux", desc: "Dependency-free x86-64 NASM repeating-key XOR file encryptor/decryptor." }
         ]
       },
       {
         title: "Homelab, Mobile & Creative",
         items: [
-          { name: "WakeDeck", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
-          { name: "NetWatch-Local", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "LAN/ARP & TCP port baseline snapshot and drift detector (v0.1.0)." },
-          { name: "ClipVault", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Local encrypted clipboard & snippet vault with search/export (v0.1.0)." },
-          { name: "HomePing", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "TCP/ICMP reachability checker, Wake-on-LAN & mobile web status UI (v0.1.0)." },
-          { name: "DeskPulse", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Terminal live/JSON telemetry for CPU, disk, network, host latency & uptime (v0.1.0)." },
-          { name: "PixelForge-Icon", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python multi-size PNG & Windows .ico app icon generator (v0.1.0)." },
-          { name: "TerminalDJ", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Zero-cloud procedural WAV ambient & retro mechanical-key soundboard (v0.1.0)." }
+          { name: "WakeDeck", guide: "./guides/wakedeck.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
+          { name: "NetWatch-Local", guide: "./guides/netwatch-local.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "LAN/ARP & TCP port baseline snapshot and drift detector (v0.1.0)." },
+          { name: "ClipVault", guide: "./guides/clipvault.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Local encrypted clipboard & snippet vault with search/export (v0.1.0)." },
+          { name: "HomePing", guide: "./guides/homeping.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "TCP/ICMP reachability checker, Wake-on-LAN & mobile web status UI (v0.1.0)." },
+          { name: "DeskPulse", guide: "./guides/deskpulse.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Terminal live/JSON telemetry for CPU, disk, network, host latency & uptime (v0.1.0)." },
+          { name: "PixelForge-Icon", guide: "./guides/pixelforge-icon.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Pure-Python multi-size PNG & Windows .ico app icon generator (v0.1.0)." },
+          { name: "TerminalDJ", guide: "./guides/terminaldj.html", lang: "Python", stack: "Python • Win/macOS/Linux", desc: "Zero-cloud procedural WAV ambient & retro mechanical-key soundboard (v0.1.0)." }
         ]
       }
     ];
@@ -207,16 +207,17 @@
       <article class="card">
         <div>
           <div class="card-top">
-            <h2 class="card-title card-title-row">${featIcon(f.name)}<a href="https://github.com/AmarNL/${f.name}" target="_blank" rel="noopener noreferrer">${f.name}</a></h2>
+            <h2 class="card-title card-title-row">${featIcon(f.name)}<a href="${f.guide}">${f.name}</a></h2>
             <span class="badge badge-built">featured</span>
           </div>
+          <a href="${f.guide}" style="display:block;margin:8px 0 10px;"><img src="./assets/screenshots/${f.name}.svg" alt="${f.name} preview" style="width:100%;border:1px solid var(--border);display:block;" /></a>
           <p class="card-desc">${f.desc}</p>
         </div>
         <div class="card-meta">
           <span class="tag">${f.stack}</span>
           <span class="card-actions" style="display:flex;gap:6px;">
-            <a class="proj-link-btn primary" href="https://github.com/AmarNL/${f.name}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-            <a class="proj-link-btn" href="https://github.com/AmarNL/${f.name}#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
+            <a class="proj-link-btn primary" href="${f.guide}">Guide &amp; Shot</a>
+            <a class="proj-link-btn" href="https://github.com/AmarNL/${f.name}/releases" target="_blank" rel="noopener noreferrer">Release ↗</a>
           </span>
         </div>
       </article>
@@ -252,15 +253,16 @@
               <div class="spec-row">
                 <div class="spec-main">
                   <div class="spec-title-line">
-                    <a class="proj-name" href="https://github.com/AmarNL/${p.name}" target="_blank" rel="noopener noreferrer">${p.name}</a>
+                    <a class="proj-name" href="${p.guide}">${p.name}</a>
                     <span class="badge badge-built">built</span>
                     <span class="tag">${p.stack}</span>
                   </div>
                   <p class="spec-desc">${p.desc}</p>
                 </div>
                 <div class="spec-right" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-                  <a class="proj-link-btn primary" href="https://github.com/AmarNL/${p.name}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                  <a class="proj-link-btn" href="https://github.com/AmarNL/${p.name}#readme" target="_blank" rel="noopener noreferrer">README ↗</a>
+                  <a class="proj-link-btn primary" href="${p.guide}">Guide &amp; Shot</a>
+                  <a class="proj-link-btn" href="https://github.com/AmarNL/${p.name}/releases" target="_blank" rel="noopener noreferrer">Release ↗</a>
+                  <a class="proj-link-btn" href="https://github.com/AmarNL/${p.name}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                 </div>
               </div>
             `).join("")}
