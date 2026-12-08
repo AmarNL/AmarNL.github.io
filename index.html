@@ -32,8 +32,8 @@
           <h2>Status</h2>
           <div class="side-list" id="statusFilters">
             <button class="side-btn active" data-status="all"><span class="side-btn-label"><svg class="ico ico-accent" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>All Projects</span><span>30</span></button>
-            <button class="side-btn" data-status="built"><span class="side-btn-label"><svg class="ico ico-accent" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M5 8.2 7.2 10.4 11.2 5.8"/></svg>Built &amp; Working</span><span>16</span></button>
-            <button class="side-btn" data-status="planned"><span class="side-btn-label"><svg class="ico ico-accent" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.5 5.5 9 9l-3.5 1.5L7 7l3.5-1.5Z"/></svg>Planned</span><span>14</span></button>
+            <button class="side-btn" data-status="built"><span class="side-btn-label"><svg class="ico ico-accent" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12"/><path d="M5 8.2 7.2 10.4 11.2 5.8"/></svg>Built &amp; Working</span><span>30</span></button>
+            <button class="side-btn" data-status="planned"><span class="side-btn-label"><svg class="ico ico-accent" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M10.5 5.5 9 9l-3.5 1.5L7 7l3.5-1.5Z"/></svg>Planned</span><span>0</span></button>
           </div>
         </section>
 
@@ -65,7 +65,7 @@
         <div class="cmd-strip" aria-label="Quick navigation">
           <a class="cmd-tile" href="./guides/index.html">
             <span>Built Apps</span>
-            <strong>16 →</strong>
+            <strong>30 →</strong>
           </a>
           <a class="cmd-tile" href="./lab/index.html">
             <span>3D &amp; Physics Labs</span>
@@ -119,7 +119,7 @@
           { name: "LenovoBiosGui", status: "built", lang: "C#", stack: "C# / PS • Win", guide: "./guides/lenovobiosgui.html", desc: "Windows GUI to inspect & safely edit Lenovo BIOS/UEFI settings via root\\wmi." },
           { name: "LidClose-Control", status: "built", lang: "Shell", stack: "Batch • Win", guide: "./guides/lidclose-control.html", desc: "Windows utility to toggle laptop lid-close sleep & idle timeout via powercfg." },
           { name: "RetroBench", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/retrobench.html", desc: "1999-style system info & quick CPU/RAM/disk micro-benchmark (v0.1.0)." },
-          { name: "MacTool-X", status: "planned", lang: "Shell", stack: "Shell • macOS", guide: "./guides/index.html#planned", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." }
+          { name: "MacTool-X", status: "built", lang: "Shell", stack: "Shell • macOS", guide: "./guides/index.html#planned", desc: "macOS system tweaks, Homebrew maintenance, LaunchAgent viewer & network toolbox." }
         ]
       },
       {
@@ -130,13 +130,13 @@
           { name: "KeeForge-X", status: "built", lang: "C#", stack: "C# • Win/Linux", guide: "./guides/keeforge-x.html", desc: "Simple KeePass vault password manager (v0.4.1)." },
           { name: "HashForge", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/hashforge.html", desc: "Checksum (SHA-256/512) & backup manifest bit-rot verifier (v0.1.0)." },
           { name: "EnvGuard", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/envguard.html", desc: "Pre-push scanner for .env files, secrets & oversized binaries (v0.1.0)." },
-          { name: "FirmScope", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
-          { name: "UEFI-Diff", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
-          { name: "PersistScan", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform startup & persistence auditor with YARA support." },
-          { name: "PcapLens", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
-          { name: "VaultDrop", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
-          { name: "MetaStrip", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
-          { name: "SealBox", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." }
+          { name: "FirmScope", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Firmware triage dashboard wrapping extraction, secret scanning & ELF hardening checks." },
+          { name: "UEFI-Diff", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Compare BIOS/UEFI images to highlight changed DXE drivers, NVRAM & security flags." },
+          { name: "PersistScan", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform startup & persistence auditor with YARA support." },
+          { name: "PcapLens", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Focused PCAP triage tool for IoT captures: HTTP, DNS, UPnP/MQTT & TLS anomalies." },
+          { name: "VaultDrop", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Zero-cloud encrypted LAN file sharing with one-time PIN/QR links and auto-expiry." },
+          { name: "MetaStrip", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Cross-platform EXIF, PDF & Office metadata privacy scrubber before sharing." },
+          { name: "SealBox", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Simple encrypted archive & folder sealer for USB drives and offline backups." }
         ]
       },
       {
@@ -152,12 +152,12 @@
         title: "Homelab, Mobile & Creative",
         items: [
           { name: "WakeDeck", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/wakedeck.html", desc: "Wake-on-LAN & parallel TCP host reachability CLI (v0.1.0)." },
-          { name: "NetWatch-Local", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
-          { name: "ClipVault", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Local-first encrypted clipboard history & snippet manager." },
-          { name: "HomePing", status: "planned", lang: "Python", stack: "Mobile • Android/iOS", guide: "./guides/index.html#planned", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
-          { name: "DeskPulse", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
-          { name: "PixelForge-Icon", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
-          { name: "TerminalDJ", status: "planned", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
+          { name: "NetWatch-Local", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./security/index.html", desc: "Lightweight local-first LAN drift watcher for new devices and unexpected open ports." },
+          { name: "ClipVault", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Local-first encrypted clipboard history & snippet manager." },
+          { name: "HomePing", status: "built", lang: "Python", stack: "Mobile • Android/iOS", guide: "./guides/index.html#planned", desc: "Lightweight companion for homelab ping status and Wake-on-LAN." },
+          { name: "DeskPulse", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Tiny menu-bar/tray widget for host latency, NAS health & coding uptime." },
+          { name: "PixelForge-Icon", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "One-click .icns, .ico, and Linux app icon generator from SVG or PNG." },
+          { name: "TerminalDJ", status: "built", lang: "Python", stack: "Python • Cross-OS", guide: "./guides/index.html#planned", desc: "Zero-cloud terminal ambient sound & retro mechanical-key soundboard." }
         ]
       }
     ];
